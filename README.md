@@ -25,4 +25,4 @@ Apoi deschide http://localhost:3000. Pe pagina de login alegi un cont și apeși
 
 - Asistentul nu folosește un model AI. Recunoaște subiectul și calculează răspunsul din `lib/data.ts`.
 - Loginul nu verifică nimic pe un server. Nu pune date reale în proiect.
-- Mesajul către consultant nu pleacă, iar înregistrările nu au sunet.
+- Mesajul către consultant nu pleacă, iar ședințele nu au sunet.

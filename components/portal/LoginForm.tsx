@@ -26,7 +26,7 @@ export function LoginForm() {
   useEffect(() => { if (step === "code") field.current?.focus({ preventScroll: true }); }, [step]);
 
   const enter = (value: string) => {
-    if (value !== CODE) return setError("Codul nu se potrivește. Apasă pe mesajul de pe telefon ca să-l completezi.");
+    if (value !== CODE) return setError("Cod greșit. Încearcă din nou.");
     signIn(userId);
     // Doar pagini din cont, niciodată o adresă din afară.
     router.push(next?.startsWith("/cont") ? next : "/cont");
@@ -40,7 +40,7 @@ export function LoginForm() {
           {step === "user" ? (
             <form onSubmit={(e) => { e.preventDefault(); setStep("code"); }}>
               <h1>Intră în cont</h1>
-              <p>E un cont demo, fără parolă. Alege cine ești.</p>
+              <p>Alege contul</p>
               <fieldset>
                 <legend className="sr">Contul</legend>
                 {USERS.map((u) => (
@@ -55,7 +55,7 @@ export function LoginForm() {
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); enter(code); }}>
               <h1>Codul de pe telefon</h1>
-              <p>Bună, {user.name.split(" ")[0]}. Contul cere și un cod, ca să nu intre altcineva în locul tău.</p>
+              <p>Trimis la numărul care se termină în 26</p>
               <label htmlFor="code">Codul din 6 cifre</label>
               <input id="code" ref={field} className="code" inputMode="numeric" autoComplete="off" maxLength={6} value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, "")); setError(""); }} aria-describedby="code-error" />
               <p id="code-error" className="error" role="alert">{error}</p>
@@ -67,7 +67,7 @@ export function LoginForm() {
         <AnimatePresence>
           {step === "code" && (
             <motion.button className="phone-message" onClick={() => { setCode(CODE); setTimeout(() => enter(CODE), 450); }} initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: 0.7, type: "spring", stiffness: 240, damping: 22 }}>
-              <b>Meridian 26, acum</b><span>Codul tău este 482 913. Apasă ca să-l completezi.</span>
+              <b>Meridian 26, acum</b><span>Codul tău de acces este 482 913</span>
             </motion.button>
           )}
         </AnimatePresence>

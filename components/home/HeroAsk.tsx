@@ -38,7 +38,6 @@ export function HeroAsk({ children }: { children: React.ReactNode }) {
           <input id="hero-ask" value={text} onChange={(e) => setText(e.target.value)} placeholder="Cât profit am făcut în iulie?" autoComplete="off" />
           <button className="btn orange">Întreabă</button>
         </form>
-        <p className="ask-hint">Încearcă datele lui Andrei, un client inventat cu trei firme:</p>
         <ul className="chips">{[4, 2, 5, 7].map((i) => <li key={i}><button onClick={() => ask(SUGGESTIONS[i])}>{SUGGESTIONS[i]}</button></li>)}</ul>
       </div>
       <div className="sheet" ref={sheet} aria-live="polite">

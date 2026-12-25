@@ -36,7 +36,7 @@ export function Chat() {
   return (
     <div className="chat">
       <h1>Asistent</h1>
-      {!turns.length && <p className="lead">Răspunde doar din documentele și ședințele tale. Spune de unde știe și recunoaște când nu știe.</p>}
+      {!turns.length && <p className="lead">Răspunsuri din documentele și ședințele tale</p>}
       <div className="turns" aria-live="polite">
         {turns.map((t) => (
           <article key={t.id}>
@@ -52,7 +52,7 @@ export function Chat() {
         <button className="btn">Întreabă</button>
       </form>
       {turns.length > 0 && <button className="btn quiet" onClick={() => setHelp(turns[turns.length - 1].question)}>Vorbește cu un consultant</button>}
-      <p className="small" ref={end}>Estimările sunt orientative și nu înlocuiesc sfatul consultantului. În acest demo răspunsurile sunt calculate din date inventate, fără un model AI.</p>
+      <p className="small" ref={end}>Estimările nu înlocuiesc sfatul consultantului.</p>
       <ConsultantDialog open={help !== null} onClose={() => setHelp(null)} question={help ?? ""} />
     </div>
   );

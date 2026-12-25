@@ -16,7 +16,7 @@ export function Meetings() {
   const list = MEETINGS.filter((m) => m.firms.every((f) => user.firms.includes(f)) && m.firms.some((f) => selected.includes(f)));
   const wanted = params.get("id");
   const meeting = list.find((m) => m.id === wanted) ?? list[0];
-  if (!meeting) return <><h1>Ședințe</h1><p className="empty">Nicio ședință pentru firmele alese. Ședințele despre mai multe firme le vede doar cine are acces la toate.</p></>;
+  if (!meeting) return <><h1>Ședințe</h1><p className="empty">Nicio ședință pentru firmele alese.</p></>;
   const at = Math.min(meeting.length, Math.max(0, Number(params.get("t")) || 0));
   return (
     <>
@@ -64,12 +64,11 @@ function Detail({ meeting: m, start }: { meeting: Meeting; start: number }) {
       )}
       <h3>Discuția</h3>
       <div className="player">
-        <button className="btn" onClick={() => { if (time >= m.length) setTime(0); setPlaying(!playing); }}><PlayIcon paused={!playing} />{playing ? "Pauză" : "Redă"}</button>
+        <button className="btn" onClick={() => { if (time >= m.length) setTime(0); setPlaying(!playing); }}><PlayIcon paused={!playing} />{playing ? "Pauză" : "Derulează"}</button>
         <input type="range" min={0} max={m.length} step={1} value={time} onChange={(e) => setTime(Number(e.target.value))} aria-label="Momentul din ședință" aria-valuetext={clock(time)} style={{ "--done": `${(time / m.length) * 100}%` } as React.CSSProperties} />
         <span className="time">{clock(time)} / {clock(m.length)}</span>
         <button className="btn quiet" onClick={() => setSpeed(speed === 1 ? 2 : speed === 2 ? 10 : 1)} aria-label={`Viteza: ${speed}. Schimbă viteza`}>{speed}×</button>
       </div>
-      <p className="small">În demo, redarea nu are sunet. Apasă pe o frază ca să sari la ea.</p>
       <div className="transcript">
         {m.lines.map((l, i) => (
           <button key={l.at} ref={i === current ? now : undefined} aria-current={i === current ? "true" : undefined} onClick={() => setTime(l.at)}>

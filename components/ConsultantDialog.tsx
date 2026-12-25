@@ -18,10 +18,10 @@ export function ConsultantDialog({ open, onClose, question = "" }: { open: boole
   return (
     <dialog ref={ref} className="dialog" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()} aria-labelledby="consultant-title">
       <div className="dialog-body">
-        <h2 id="consultant-title">{sent ? "Gata, Ioana vede întrebarea" : `Scrie-i Ioanei`}</h2>
+        <h2 id="consultant-title">{sent ? "Mesaj trimis" : `Scrie-i Ioanei`}</h2>
         {sent ? (
           <>
-            <p>Într-un portal real, {CONSULTANTS.ioana} primește mesajul împreună cu documentele despre care vorbești. Aici e un demo, deci mesajul nu a plecat nicăieri.</p>
+            <p>{CONSULTANTS.ioana} îl vede în contul ei.</p>
             <button className="btn" onClick={onClose}>Închide</button>
           </>
         ) : (

@@ -20,7 +20,7 @@ import { AccountProvider } from "@/components/Account";
 
 export const metadata: Metadata = {
   title: { default: "Meridian 26, consultanță financiară", template: "%s, Meridian 26" },
-  description: "Concept de portal pentru clienții unei firme de consultanță financiară. Întrebi, primești cifra și sursa ei.",
+  description: "Rapoarte, ședințe și răspunsuri pentru grupuri de firme, în același cont.",
   robots: { index: false },
 };
 export const viewport: Viewport = { themeColor: "#3a0d22" };

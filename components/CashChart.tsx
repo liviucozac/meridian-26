@@ -56,7 +56,7 @@ export function CashChart({ selected }: { selected: FirmId[] }) {
           </div>
         )}
       </div>
-      <p className="small">Estimare, nu garanție. Socotim că facturile neajunse la termen se plătesc la timp.</p>
+      <p className="small">Estimare, nu garanție</p>
     </div>
   );
 }

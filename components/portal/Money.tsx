@@ -30,7 +30,7 @@ export function Money() {
                 <li key={key}>
                   <span><b>{x.client}</b><small><i className="dot" style={{ background: firmById(x.firm).color }} />{firmById(x.firm).name}</small></span>
                   <span className="right"><b>{money(x.amount)}</b><small className={days > 0 ? "bad" : ""}>{days > 0 ? `${days} ${days >= 20 ? "de zile" : "zile"} întârziere` : `până pe ${day(x.due, false)}`}</small></span>
-                  {days > 0 && (reminded.includes(key) ? <span className="sent">✓ Notificare pregătită (demo)</span> : <button className="btn quiet slim" onClick={() => setReminded([...reminded, key])}>Pregătește notificarea<span className="sr"> pentru {x.client}</span></button>)}
+                  {days > 0 && (reminded.includes(key) ? <span className="sent">✓ Notificare pregătită</span> : <button className="btn quiet slim" onClick={() => setReminded([...reminded, key])}>Pregătește notificarea<span className="sr"> pentru {x.client}</span></button>)}
                 </li>
               );
             })}

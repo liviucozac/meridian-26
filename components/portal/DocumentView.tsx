@@ -39,7 +39,7 @@ export function DocumentView({ doc, onClose }: { doc: Doc; onClose: () => void }
         {doc.kind === "credite" && <Loans firm={firm} />}
         {doc.kind === "date" && <Monthly firm={firm} />}
         {doc.kind === "contract" && <Contract firm={firm} />}
-        <footer>Document demonstrativ. Datele sunt inventate.</footer>
+        <footer>Meridian 26, document de concept</footer>
       </article>
     </dialog>
   );
@@ -53,7 +53,7 @@ function Report({ firm, month }: { firm: Firm; month: number }) {
   const list = month === 10 ? warnings(firm) : [];
   return (
     <>
-      <p className="paper-lead">{MONTHS[month].charAt(0).toUpperCase() + MONTHS[month].slice(1)} s-a închis cu {now < 0 ? "o pierdere" : "un profit"} de {money(Math.abs(now))}{before === null ? "." : `, ${now >= before ? "mai bine" : "mai slab"} decât luna dinainte.`}{firm.harvestShare && now < 0 ? " Pentru sezon e normal: ferma plătește acum recolta din vară." : ""}</p>
+      <p className="paper-lead">{MONTHS[month].charAt(0).toUpperCase() + MONTHS[month].slice(1)} s-a închis cu {now < 0 ? "o pierdere" : "un profit"} de {money(Math.abs(now))}{before === null ? "." : `, ${now >= before ? "mai bine" : "mai slab"} decât luna dinainte.`}{firm.harvestShare && now < 0 ? " Obișnuit înainte de recoltă." : ""}</p>
       <table className="figures">
         <thead><tr><th scope="col">Lei</th><th scope="col">{MONTHS[month]}</th><th scope="col">De la începutul anului</th></tr></thead>
         <tbody>
@@ -112,7 +112,7 @@ function Budget({ firm }: { firm: Firm }) {
   const plan = { revenue: year.revenue * (1 + firm.plan2027), costs: year.costs * (1 + firm.plan2027 * 0.6) };
   return (
     <>
-      <p className="paper-lead">Un scenariu prudent: {firm.plan2027 ? `venituri cu ${firm.plan2027 * 100}% mai mari` : "venituri la nivelul din 2026"}. Îl discutăm împreună în ianuarie.</p>
+      <p className="paper-lead">Scenariu prudent, {firm.plan2027 ? `cu venituri mai mari cu ${firm.plan2027 * 100}%` : "cu venituri la nivelul din 2026"}. De aprobat în ianuarie.</p>
       <table className="figures">
         <thead><tr><th scope="col">Lei</th><th scope="col">2026, estimat</th><th scope="col">2027, plan</th></tr></thead>
         <tbody>
@@ -155,7 +155,7 @@ function Loans({ firm }: { firm: Firm }) {
 
 function Indicators({ firm }: { firm: Firm }) {
   const rows = [
-    { name: "Lichiditate", value: liquidity(firm), limit: LIMITS.liquidity, note: "Câți lei are firma pe termen scurt pentru fiecare leu de plătit." },
+    { name: "Lichiditate", value: liquidity(firm), limit: LIMITS.liquidity, note: "Lei disponibili pentru fiecare leu de plătit pe termen scurt" },
     { name: "Acoperirea ratelor (DSCR)", value: coverage(firm), limit: LIMITS.coverage, note: `Profitul de ${money(totals(firm).profit)} față de ratele de ${money(firm.loanPayments)} plătite în 2026.` },
   ];
   return (
@@ -195,7 +195,7 @@ function Contract({ firm }: { firm: Firm }) {
         <li>Ședințele se înregistrează numai cu acordul tuturor celor prezenți.</li>
         <li>Hotărârile rămân ale clientului. Estimările sunt orientative.</li>
       </ol>
-      <p className="sign">Semnat de ambele părți, exemplu demonstrativ</p>
+      <p className="sign">Semnat de ambele părți</p>
     </>
   );
 }

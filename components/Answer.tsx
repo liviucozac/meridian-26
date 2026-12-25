@@ -17,7 +17,7 @@ export function AnswerCard({ answer: a, onConsultant }: { answer: Answer; onCons
           <p>„{a.quote.text}”</p>
           <footer>
             <span><b>{a.quote.who}</b><br />{a.quote.meeting}</span>
-            <Link className="jump" href={a.quote.href}><PlayIcon /> {a.quote.at}<span className="sr"> Ascultă din acest minut</span></Link>
+            <Link className="jump" href={a.quote.href}><PlayIcon /> {a.quote.at}<span className="sr"> Deschide ședința la acest minut</span></Link>
           </footer>
         </motion.blockquote>
       )}

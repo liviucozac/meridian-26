@@ -26,10 +26,9 @@ export const SUGGESTIONS = [
   "Cine îmi datorează bani?",
   "Rămân fără bani luna viitoare?",
   "Pe ce cheltuiesc cel mai mult?",
-  "Ce s-a spus la minutul 5?",
+  "Ce am decis la ultima ședință?",
   "Câte datorii am în total?",
   "Ce am de făcut până la următoarea ședință?",
-  "Ce înseamnă DSCR?",
 ];
 
 const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -59,7 +58,7 @@ export function answer(question: string, selected: FirmId[], allowed: FirmId[]):
   const visible = mentioned.filter((f) => allowed.includes(f.id));
   if (mentioned.length && !visible.length) return unknown("Nu am nicio informație despre această firmă în contul tău.");
   const firms = visible.length ? visible : FIRMS.filter((f) => selected.includes(f.id) && allowed.includes(f.id));
-  if (!firms.length) return unknown("Alege cel puțin o firmă din selectorul de sus.");
+  if (!firms.length) return unknown("Alege o firmă.");
   const ids = firms.map((f) => f.id);
   const one = firms.length === 1;
   const meetings = MEETINGS.filter((m) => m.firms.some((id) => ids.includes(id)) && m.firms.every((id) => allowed.includes(id)));
@@ -162,7 +161,7 @@ export function answer(question: string, selected: FirmId[], allowed: FirmId[]):
   /* ---------- scenarii ---------- */
   if (has(q, "recolta", "ieftin", "scump") || (has(q, "daca") && /\d+\s*(%|la suta)/.test(q))) {
     const f = firms.find((x) => x.harvestShare);
-    if (!f) return unknown(allowed.includes("campul") ? "Pot calcula scenariul pentru Câmpul Nou. Bifează firma în selectorul de sus." : "Firmele din contul tău nu vând recoltă, așa că nu am ce calcula.");
+    if (!f) return unknown(allowed.includes("campul") ? "Alege Câmpul Nou pentru acest scenariu." : "Nu ai o firmă care vinde recoltă.");
     const size = Math.min(90, Number(q.match(/(\d+)\s*(%|la suta|procente)/)?.[1] ?? 10));
     const up = has(q, "scump", "mai mult", "creste");
     const now = totals(f);
