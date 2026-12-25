@@ -27,14 +27,14 @@ export function CashChart({ selected }: { selected: FirmId[] }) {
     <div className="cash">
       <div className="cash-head">
         <p className={gaps.length ? "verdict bad" : "verdict"} aria-live="polite">
-          {gaps.length ? gaps.map(({ f, gap }) => `${f.name} rămâne fără bani pe ${day(gap!.date, false)}.`).join(" ") : selected.length > 1 ? "Fiecare firmă are bani pentru tot ce urmează." : "Sunt bani pentru tot ce urmează."}
+          {gaps.length ? gaps.map(({ f, gap }) => `${f.name}: deficit de numerar din ${day(gap!.date, false)}`).join(". ") : "Fără deficit de numerar în perioada analizată"}
         </p>
         {late.length > 0 && (
-          <label className="switch"><input type="checkbox" role="switch" checked={paid} onChange={() => setPaid(!paid)} /><i /><span>Dacă plătesc și clienții întârziați <b>+{money(lateTotal)}</b></span></label>
+          <label className="switch"><input type="checkbox" role="switch" checked={paid} onChange={() => setPaid(!paid)} /><i /><span>Cu încasarea creanțelor restante <b>+{money(lateTotal)}</b></span></label>
         )}
       </div>
       <div className="cash-plot" onPointerMove={(e) => { const b = e.currentTarget.getBoundingClientRect(); setHover(Math.max(0, Math.min(CASH_DAYS, Math.floor(((e.clientX - b.left) / b.width) * CASH_DAYS)))); }} onPointerLeave={() => setHover(null)}>
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`Banii din conturi: ${money(line[0].balance)} azi, ${money(line[CASH_DAYS].balance)} pe ${day(line[CASH_DAYS].date, false)}`}>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`Disponibilități: ${money(line[0].balance)} azi, ${money(line[CASH_DAYS].balance)} pe ${day(line[CASH_DAYS].date, false)}`}>
           <defs>
             <clipPath id="above"><rect width="100" height={y(0)} /></clipPath>
             <clipPath id="below"><rect y={y(0)} width="100" height={Math.max(0, 100 - y(0))} /></clipPath>
@@ -45,18 +45,18 @@ export function CashChart({ selected }: { selected: FirmId[] }) {
           {hover !== null && <line className="cursor" x1={x(hover)} x2={x(hover)} y1="0" y2="100" />}
         </svg>
         {low < 0 && <span className="zero-label" style={{ top: `${y(0)}%` }}>0 lei</span>}
-        <span className="end-label start" style={{ top: `${y(line[0].balance)}%` }}>Azi {money(line[0].balance)}</span>
-        <span className="end-label" style={{ top: `${y(Math.max(0, ...line.slice(-6).map((d) => d.balance)))}%` }}>{money(line[CASH_DAYS].balance)}</span>
-        {marks.map((i) => <span key={i} className="cash-day" style={{ left: `${x(i)}%` }}>{day(line[i].date, false).replace(/(\p{L}{3})\p{L}*/u, "$1")}</span>)}
+        <span className="end-label start" style={{ top: `${y(line[0].balance)}%` }}>Sold curent {money(line[0].balance)}</span>
+        <span className="end-label" style={{ top: `${y(Math.max(0, ...line.slice(-10).map((d) => d.balance)))}%` }}>{money(line[CASH_DAYS].balance)}</span>
+        {marks.map((i) => <span key={i} className="cash-day" style={{ left: `${x(i)}%` }}>{day(line[i].date, false).replace("noiembrie", "nov").replace(/(\p{L}{3})\p{L}*/u, "$1")}</span>)}
         {point && hover !== null && (
           <div className="tip" style={hover > CASH_DAYS / 2 ? { right: `${100 - x(hover) + 1}%` } : { left: `${x(hover) + 1}%` }}>
             <b>{day(point.date, false)}</b>
             {point.events.map((e) => <span key={e.name + e.amount}>{e.name}<em>{e.amount > 0 ? "+" : "−"}{money(Math.abs(e.amount))}</em></span>)}
-            <span className="sum">În cont<em>{money(point.balance)}</em></span>
+            <span className="sum">Sold<em>{money(point.balance)}</em></span>
           </div>
         )}
       </div>
-      <p className="small">Estimare, nu garanție</p>
+      <p className="small">Estimare, fără garanție</p>
     </div>
   );
 }

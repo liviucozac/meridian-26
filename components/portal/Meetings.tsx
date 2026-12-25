@@ -16,7 +16,7 @@ export function Meetings() {
   const list = MEETINGS.filter((m) => m.firms.every((f) => user.firms.includes(f)) && m.firms.some((f) => selected.includes(f)));
   const wanted = params.get("id");
   const meeting = list.find((m) => m.id === wanted) ?? list[0];
-  if (!meeting) return <><h1>Ședințe</h1><p className="empty">Nicio ședință pentru firmele alese.</p></>;
+  if (!meeting) return <><h1>Ședințe</h1><p className="empty">Nicio ședință pentru societățile selectate.</p></>;
   const at = Math.min(meeting.length, Math.max(0, Number(params.get("t")) || 0));
   return (
     <>
@@ -56,13 +56,13 @@ function Detail({ meeting: m, start }: { meeting: Meeting; start: number }) {
     <article className="meeting">
       <h2>{m.title}</h2>
       <p>{m.summary}</p>
-      <h3>Ce s-a hotărât</h3>
+      <h3>Hotărâri</h3>
       <ul className="decisions">{m.decisions.map((d) => <li key={d}>{d}</li>)}</ul>
       {m.tasks.length > 0 && (
-        <><h3>De făcut</h3>
+        <><h3>Acțiuni</h3>
           <ul className="tasks">{m.tasks.map((t) => <li key={t.text}><label><input type="checkbox" checked={done.includes(t.text)} onChange={() => setDone((d) => (d.includes(t.text) ? d.filter((x) => x !== t.text) : [...d, t.text]))} /><span>{t.text}</span><time dateTime={t.due}>{day(t.due, false)}</time></label></li>)}</ul></>
       )}
-      <h3>Discuția</h3>
+      <h3>Transcriere</h3>
       <div className="player">
         <button className="btn" onClick={() => { if (time >= m.length) setTime(0); setPlaying(!playing); }}><PlayIcon paused={!playing} />{playing ? "Pauză" : "Derulează"}</button>
         <input type="range" min={0} max={m.length} step={1} value={time} onChange={(e) => setTime(Number(e.target.value))} aria-label="Momentul din ședință" aria-valuetext={clock(time)} style={{ "--done": `${(time / m.length) * 100}%` } as React.CSSProperties} />

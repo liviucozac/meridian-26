@@ -9,7 +9,7 @@ export function AnswerCard({ answer: a, onConsultant }: { answer: Answer; onCons
   const show = (order: number) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, transition: { delay: order * 0.14, duration: 0.3 } });
   return (
     <div className="answer">
-      {a.estimate && <motion.p className="tag-estimate" {...show(0)}>Estimare, nu garanție</motion.p>}
+      {a.estimate && <motion.p className="tag-estimate" {...show(0)}>Estimare, fără garanție</motion.p>}
       <motion.p className="answer-text" {...show(0)}>{a.text}</motion.p>
 
       {a.quote && (

@@ -11,17 +11,17 @@ export function ConsultantDialog({ open, onClose, question = "" }: { open: boole
   useEffect(() => {
     if (!open) return ref.current?.close();
     setSent(false);
-    setText(question ? `Am întrebat asistentul: „${question}” Mă poți ajuta?` : "");
+    setText(question ? `Solicit opinia unui consultant privind: „${question}”` : "");
     ref.current?.showModal();
   }, [open, question]);
 
   return (
     <dialog ref={ref} className="dialog" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()} aria-labelledby="consultant-title">
       <div className="dialog-body">
-        <h2 id="consultant-title">{sent ? "Mesaj trimis" : `Scrie-i Ioanei`}</h2>
+        <h2 id="consultant-title">{sent ? "Mesaj trimis" : "Mesaj către Ioana Văleanu"}</h2>
         {sent ? (
           <>
-            <p>{CONSULTANTS.ioana} îl vede în contul ei.</p>
+            <p>{CONSULTANTS.ioana} a primit solicitarea.</p>
             <button className="btn" onClick={onClose}>Închide</button>
           </>
         ) : (

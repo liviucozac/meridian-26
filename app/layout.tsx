@@ -15,19 +15,27 @@ import "@/styles/overview.css";
 import "@/styles/home.css";
 import "@/styles/portal.css";
 import "@/styles/money.css";
+import "@/styles/loan.css";
+import { TODAY } from "@/lib/calendar";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { AccountProvider } from "@/components/Account";
 
+/** Pagina se face la fiecare vizită, ca datele calendaristice să fie de azi. */
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://meridian-26.vercel.app"),
+  openGraph: { type: "website", locale: "ro_RO", siteName: "Meridian 26", url: "/" },
+  twitter: { card: "summary_large_image" },
   title: { default: "Meridian 26, consultanță financiară", template: "%s, Meridian 26" },
-  description: "Rapoarte, ședințe și răspunsuri pentru grupuri de firme, în același cont.",
+  description: "Raportare, trezorerie și finanțare pentru grupuri de societăți, într-un singur cont.",
   robots: { index: false },
 };
-export const viewport: Viewport = { themeColor: "#3a0d22" };
+export const viewport: Viewport = { themeColor: "#0c3527" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ro" suppressHydrationWarning>
+    <html lang="ro" data-today={TODAY} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
       <body><AccountProvider>{children}</AccountProvider></body>
     </html>

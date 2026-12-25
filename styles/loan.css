@@ -1,0 +1,11 @@
+.loan { display: grid; grid-template-columns: 1fr 1.15fr; gap: 1.5rem 3rem; align-items: start; } .loan > * { min-width: 0; }
+.loan-controls { display: grid; gap: 1.2rem; }
+.slider { display: grid; grid-template-columns: 1fr auto; align-items: baseline; } .slider output { font: 500 1.6rem/1.1 var(--head); }
+.slider input { grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; appearance: none; background: linear-gradient(to right, var(--brand) var(--done), var(--line) var(--done)) center / 100% 6px no-repeat; cursor: pointer; }
+.slider input::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; border: 3px solid var(--paper); border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 1px var(--brand); } .slider input::-moz-range-thumb { width: 20px; height: 20px; border: 3px solid var(--paper); border-radius: 50%; background: var(--brand); }
+.loan-result { display: grid; gap: 1rem; justify-items: start; } .loan-result > :is(dl, .profit-bar) { width: 100%; } .loan-result .verdict { min-height: 1.15em; }
+.loan-result dl { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem 2rem; } .loan-result dt { font-size: .92rem; color: var(--muted); } .loan-result dd { margin: 0; font: 500 1.55rem/1.15 var(--head); white-space: nowrap; } .loan-result .main dd { font-size: 2.7rem; line-height: 1; } .loan-result small { margin-left: .5rem; font: 400 .88rem Figtree, sans-serif; color: var(--muted); }
+.profit-bar { position: relative; display: flex; gap: 2px; height: 26px; border-radius: 4px; background: var(--line); } .profit-bar i { height: 100%; border-radius: 3px; } .loan .now { background: var(--muted); } .loan .new { background: var(--orange); }
+.profit-bar b { position: absolute; top: -6px; bottom: -6px; border-left: 3px solid var(--ink); margin-left: -3px; } .loan .legend .bad { color: var(--bad); }
+.btn:disabled { opacity: .55; cursor: default; }
+@media (max-width: 900px) { .loan { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } .loan-result { gap: .8rem; } .loan-result dl { gap: .6rem 1.5rem; } .verdict { min-height: 2.3em; } }

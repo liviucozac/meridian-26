@@ -5,7 +5,7 @@ import { answer } from "@/lib/assistant";
 import { USERS } from "@/lib/data";
 import { AnswerCard } from "@/components/Answer";
 
-const QUESTIONS = ["Cum stă Câmpul Nou?", "Câte datorii am în total?", "Ce am decis despre credit?"];
+const QUESTIONS = ["Situația financiară Câmpul Nou", "Expunerea totală la bănci", "Decizia privind finanțarea camioanelor"];
 
 /** Aceeași întrebare, două conturi, două răspunsuri. */
 export function AccessDemo() {

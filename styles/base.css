@@ -1,25 +1,25 @@
 :root {
   color-scheme: light;
-  --deep: #3a0d22; --wine: #8a2350; --wine-hover: #6f1a3f; --orange: #d9692b; --orange-soft: #f0915a;
-  --bg: #f4f1f4; --paper: #fff; --field: #fff; --ink: #26131c; --muted: #6b5862; --line: #dfd6dc; --edge: #b9a9b2;
-  --accent: #8a2350; --active: #f8e9ef; --grid: #ece6ea; --zero: #a8979f; --tip: #26131c;
+  --deep: #0c3527; --brand: #14654a; --brand-hover: #0f513b; --orange: #dd7a24; --orange-soft: #f3a95c;
+  --bg: #f0f4f1; --paper: #fff; --field: #fff; --ink: #11231b; --muted: #52655b; --line: #d5dfd9; --edge: #9fb3a8;
+  --accent: #14654a; --active: #e1f1e9; --grid: #e4ebe7; --zero: #8fa398; --tip: #11231b;
   --good: #1d6b45; --good-bg: #dff0e7; --bad: #a83e0c; --bad-bg: #fdeee5;
   /* culorile firmelor, verificate și pentru daltonism */
-  --campul: #8a2350; --silozuri: #d9692b; --drum: #3f7fbf;
+  --campul: #1b7a4e; --silozuri: #dd7a24; --drum: #4577c4;
   --head: "Libre Caslon Condensed", "Times New Roman", serif;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --deep: #2b0a1a; --wine: #a5316a; --wine-hover: #bd4480;
-  --bg: #150b10; --paper: #23151c; --field: #2c1b24; --ink: #f4eaef; --muted: #bda9b3; --line: #402c37; --edge: #6b5060;
-  --accent: #f3a3c3; --active: #3a1e2c; --grid: #35232d; --zero: #86707b; --tip: #0c0609;
-  --good: #74d3a1; --good-bg: #17382a; --bad: #ffa273; --bad-bg: #3d2114;
-  --campul: #c4487f; --silozuri: #d9692b; --drum: #4a8fd0;
+  --deep: #0a2a1f; --brand: #1f7d5c; --brand-hover: #28906b;
+  --bg: #0a1410; --paper: #12211b; --field: #182b23; --ink: #e9f2ed; --muted: #a5b9af; --line: #263d33; --edge: #48655a;
+  --accent: #8ad9b5; --active: #17392c; --grid: #1e3129; --zero: #6a8277; --tip: #050b08;
+  --good: #74d3a1; --good-bg: #17382a; --bad: #ffa273; --bad-bg: #3a2412;
+  --campul: #2f9e6e; --silozuri: #d9762b; --drum: #5a8fdc;
 }
 /* Documentele rămân foi albe, ca la tipar. */
 :root[data-theme="dark"] .paper {
-  color-scheme: light; --paper: #fff; --ink: #26131c; --muted: #6b5862; --line: #dfd6dc; --wine: #8a2350; --good: #1d6b45; --bad: #a83e0c;
-  background: #fff; color: #26131c;
+  color-scheme: light; --paper: #fff; --ink: #11231b; --muted: #52655b; --line: #d5dfd9; --brand: #14654a; --good: #1d6b45; --bad: #a83e0c;
+  background: #fff; color: #11231b;
 }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -37,9 +37,9 @@ ul, ol { padding: 0; list-style: none; }
 .small { font-size: .85rem; color: var(--muted); }
 .logo { display: inline-flex; align-items: center; gap: .55rem; font: 500 1.4rem/1 var(--head); white-space: nowrap; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem 1.1rem; border: 1px solid transparent; border-radius: 6px; background: var(--wine); color: #fff; font-weight: 600; text-decoration: none; transition: background .15s, border-color .15s; }
-.btn:hover { background: var(--wine-hover); }
-.btn.orange { background: #bb4f16; } .btn.orange:hover { background: #a84612; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem 1.1rem; border: 1px solid transparent; border-radius: 6px; background: var(--brand); color: #fff; font-weight: 600; text-decoration: none; transition: background .15s, border-color .15s; }
+.btn:hover { background: var(--brand-hover); }
+.btn.orange { background: #b3530f; } .btn.orange:hover { background: #98450b; }
 .btn.light { background: transparent; border-color: rgb(255 255 255 / .45); color: #fff; } .btn.light:hover { background: rgb(255 255 255 / .12); }
 .btn.quiet { background: transparent; border-color: var(--line); color: var(--ink); } .btn.quiet:hover { border-color: var(--accent); }
 .btn.wide { width: 100%; }
@@ -52,7 +52,7 @@ ul, ol { padding: 0; list-style: none; }
 .concept a { color: var(--accent); font-weight: 600; }
 
 .dialog { margin: auto; padding: 0; border: 0; border-radius: 10px; width: min(480px, 100% - 2rem); color: var(--ink); background: var(--paper); }
-.dialog::backdrop { background: rgb(38 8 22 / .6); }
+.dialog::backdrop { background: rgb(5 22 15 / .6); }
 .dialog[open] { animation: rise .22s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 .dialog-body { padding: 1.5rem; } .dialog-body h2 { font-size: 1.8rem; margin-bottom: .8rem; } .dialog-body .btn { margin-top: .9rem; }

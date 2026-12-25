@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAccount } from "@/components/Account";
 import { CashChart } from "@/components/CashChart";
+import { LoanSimulator } from "@/components/LoanSimulator";
 import { TODAY, firmById } from "@/lib/data";
 import { day, daysLate, invoicesOf, lateInvoices, money, paymentsOf, sum } from "@/lib/finance";
 
@@ -15,13 +16,14 @@ export function Money() {
   const total = (list: { amount: number }[]) => money(sum(list.map((x) => x.amount)));
   return (
     <>
-      <h1>Facturi și plăți</h1>
-      <p className="count">Situația din {day(TODAY)}</p>
-      <section className="card"><h2>Banii din conturi până la sfârșitul lunii ianuarie</h2><CashChart selected={selected} /></section>
+      <h1>Trezorerie</h1>
+      <p className="count">Situație la {day(TODAY)}</p>
+      <section className="card"><h2>Previziune de trezorerie la 40 de zile</h2><CashChart selected={selected} /></section>
+      <section className="card" id="credit"><h2>Capacitate de îndatorare</h2><LoanSimulator allowed={selected} /></section>
       <div className="two">
         <section className="card">
-          <h2>Ai de încasat</h2>
-          <p className="card-total">{total(invoices)}{late.length > 0 && <span className="bad">{total(late)} întârziați</span>}</p>
+          <h2>Creanțe</h2>
+          <p className="card-total">{total(invoices)}{late.length > 0 && <span className="bad">{total(late)} restante</span>}</p>
           <ul className="money-list">
             {invoices.map((x) => {
               const days = daysLate(x.due);
@@ -29,15 +31,15 @@ export function Money() {
               return (
                 <li key={key}>
                   <span><b>{x.client}</b><small><i className="dot" style={{ background: firmById(x.firm).color }} />{firmById(x.firm).name}</small></span>
-                  <span className="right"><b>{money(x.amount)}</b><small className={days > 0 ? "bad" : ""}>{days > 0 ? `${days} ${days >= 20 ? "de zile" : "zile"} întârziere` : `până pe ${day(x.due, false)}`}</small></span>
-                  {days > 0 && (reminded.includes(key) ? <span className="sent">✓ Notificare pregătită</span> : <button className="btn quiet slim" onClick={() => setReminded([...reminded, key])}>Pregătește notificarea<span className="sr"> pentru {x.client}</span></button>)}
+                  <span className="right"><b>{money(x.amount)}</b><small className={days > 0 ? "bad" : ""}>{days > 0 ? `${days} ${days >= 20 ? "de zile" : "zile"} restanță` : `scadent ${day(x.due, false)}`}</small></span>
+                  {days > 0 && (reminded.includes(key) ? <span className="sent">✓ Somație pregătită</span> : <button className="btn quiet slim" onClick={() => setReminded([...reminded, key])}>Pregătește somația<span className="sr"> pentru {x.client}</span></button>)}
                 </li>
               );
             })}
           </ul>
         </section>
         <section className="card">
-          <h2>Ai de plătit</h2>
+          <h2>Obligații scadente</h2>
           <p className="card-total">{total(payments)}</p>
           <ul className="money-list">
             {payments.map((x) => (

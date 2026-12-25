@@ -10,7 +10,7 @@ export function FirmPicker({ allowed, selected, onChange }: { allowed: FirmId[];
     if (next.length) onChange(next);
   };
   return (
-    <div className="picker" role="group" aria-label="Alege firmele">
+    <div className="picker" role="group" aria-label="Alege societățile">
       {firms.length > 1 && <button className="pick" aria-pressed={selected.length === allowed.length} onClick={() => onChange(allowed)}>Toate</button>}
       {firms.map((f) => (
         <button key={f.id} className="pick" aria-pressed={selected.includes(f.id)} onClick={() => toggle(f.id)}>

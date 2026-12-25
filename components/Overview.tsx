@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { FIRMS, MONTHS, SHORT_MONTHS, type FirmId } from "@/lib/data";
+import { FIRMS, MONTHS, SHORT_MONTHS, YEARS, type FirmId } from "@/lib/data";
 import { coverage, decimal, liquidity, money, percent, sum, totals, warnings } from "@/lib/finance";
 import { Count } from "./Count";
 
-const METRICS = { profit: "Profit", revenue: "Venituri", costs: "Cheltuieli" } as const;
+const METRICS = { profit: "EBITDA", revenue: "Venituri", costs: "Cheltuieli" } as const;
 type Metric = keyof typeof METRICS;
 
 /** Cifrele firmelor alese: totaluri, graficul pe luni și starea fiecărei firme. */
@@ -19,15 +19,15 @@ export function Overview({ selected }: { selected: FirmId[] }) {
   return (
     <div className="overview">
       <dl className="totals">
-        <div className="main"><dt>Profit operațional, ianuarie - noiembrie</dt><dd><Count value={profit} format={money} /></dd><Change now={profit} before={lastProfit} /></div>
-        <div><dt>Venituri</dt><dd><Count value={revenue} format={money} /></dd><Change now={revenue} before={lastRevenue} /></div>
-        <div><dt>Bani în conturi</dt><dd><Count value={sum(firms.map((f) => f.cash))} format={money} /></dd></div>
-        <div><dt>Credite de plătit</dt><dd><Count value={sum(firms.map((f) => f.loans))} format={money} /></dd></div>
+        <div className="main"><dt>EBITDA, ultimele 12 luni</dt><dd><Count value={profit} format={money} /></dd><Change now={profit} before={lastProfit} /></div>
+        <div><dt>Venituri operaționale</dt><dd><Count value={revenue} format={money} /></dd><Change now={revenue} before={lastRevenue} /></div>
+        <div><dt>Disponibilități</dt><dd><Count value={sum(firms.map((f) => f.cash))} format={money} /></dd></div>
+        <div><dt>Sold credite</dt><dd><Count value={sum(firms.map((f) => f.loans))} format={money} /></dd></div>
       </dl>
       <MonthChart selected={selected} />
-      <div className="scroll" tabIndex={0} role="region" aria-label="Firmele tale">
+      <div className="scroll" tabIndex={0} role="region" aria-label="Societățile din grup">
         <table className="figures firms">
-          <thead><tr><th scope="col">Firma</th><th scope="col">Profit</th><th scope="col">Din total</th><th scope="col">Lichiditate</th><th scope="col">Acoperirea ratelor</th><th scope="col">Stare</th></tr></thead>
+          <thead><tr><th scope="col">Societate</th><th scope="col">EBITDA</th><th scope="col">Pondere</th><th scope="col">Lichiditate curentă</th><th scope="col">DSCR</th><th scope="col">Status</th></tr></thead>
           <tbody>
             {firms.map((f) => {
               const bad = warnings(f).length > 0;
@@ -38,7 +38,7 @@ export function Overview({ selected }: { selected: FirmId[] }) {
                   <td>{Math.round((totals(f).profit / profit) * 100)}%</td>
                   <td>{decimal(liquidity(f))}</td>
                   <td>{decimal(coverage(f))}</td>
-                  <td><span className={bad ? "state bad" : "state"}>{bad ? "! Atenție" : "✓ În regulă"}</span></td>
+                  <td><span className={bad ? "state bad" : "state"}>{bad ? "! Sub prag" : "✓ În parametri"}</span></td>
                 </tr>
               );
             })}
@@ -51,7 +51,7 @@ export function Overview({ selected }: { selected: FirmId[] }) {
 
 function Change({ now, before }: { now: number; before: number }) {
   const change = now / before - 1;
-  return <p className={change < 0 ? "change down" : "change"}>{percent(change)} față de 2025</p>;
+  return <p className={change < 0 ? "change down" : "change"}>{percent(change)} an la an</p>;
 }
 
 /** Coloane pe luni, împărțite pe firme. Pierderile coboară sub linia de zero. */
@@ -98,8 +98,8 @@ function MonthChart({ selected }: { selected: FirmId[] }) {
           ))}
         </div>
         {month !== null && (
-          <div className={month > 5 ? "tip right" : "tip left"} style={month > 5 ? { right: `${((11 - month) / 11) * 100 + 0.5}%` } : { left: `${((month + 1) / 11) * 100 + 0.5}%` }}>
-            <b>{MONTHS[month]}</b>
+          <div className={month > 5 ? "tip right" : "tip left"} style={month > 5 ? { right: `${((12 - month) / 12) * 100 + 0.5}%` } : { left: `${((month + 1) / 12) * 100 + 0.5}%` }}>
+            <b>{MONTHS[month]} {YEARS[month]}</b>
             {firms.map((f) => <span key={f.id}><i style={{ background: f.color }} />{f.name}<em>{money(value(f.id, month))}</em></span>)}
             {firms.length > 1 && <span className="sum">Total<em>{money(months[month].total)}</em></span>}
           </div>

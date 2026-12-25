@@ -10,7 +10,7 @@ import { FirmPicker } from "@/components/FirmPicker";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-const PAGES = [["/cont", "Cifrele"], ["/cont/asistent", "Asistent"], ["/cont/facturi", "Facturi"], ["/cont/sedinte", "Ședințe"], ["/cont/documente", "Documente"]];
+const PAGES = [["/cont", "Sinteză"], ["/cont/asistent", "Asistent"], ["/cont/facturi", "Trezorerie"], ["/cont/sedinte", "Ședințe"], ["/cont/documente", "Documente"]];
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { ready, user, selected, select, signOut } = useAccount();

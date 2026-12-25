@@ -36,7 +36,7 @@ export function Chat() {
   return (
     <div className="chat">
       <h1>Asistent</h1>
-      {!turns.length && <p className="lead">Răspunsuri din documentele și ședințele tale</p>}
+      {!turns.length && <p className="lead">Răspunsuri din rapoartele și procesele-verbale ale grupului</p>}
       <div className="turns" aria-live="polite">
         {turns.map((t) => (
           <article key={t.id}>
@@ -48,11 +48,11 @@ export function Chat() {
       <ul className="chips dark">{ideas.map((s) => <li key={s}><button onClick={() => ask(s)}>{s}</button></li>)}</ul>
       <form className="ask" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
         <label className="sr" htmlFor="chat-ask">Întrebarea ta</label>
-        <input id="chat-ask" value={text} onChange={(e) => setText(e.target.value)} placeholder="Scrie o întrebare" autoComplete="off" />
+        <input id="chat-ask" value={text} onChange={(e) => setText(e.target.value)} placeholder="Introdu o solicitare" autoComplete="off" />
         <button className="btn">Întreabă</button>
       </form>
       {turns.length > 0 && <button className="btn quiet" onClick={() => setHelp(turns[turns.length - 1].question)}>Vorbește cu un consultant</button>}
-      <p className="small" ref={end}>Estimările nu înlocuiesc sfatul consultantului.</p>
+      <p className="small" ref={end}>Estimările nu substituie opinia consultantului.</p>
       <ConsultantDialog open={help !== null} onClose={() => setHelp(null)} question={help ?? ""} />
     </div>
   );

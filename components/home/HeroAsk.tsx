@@ -35,10 +35,10 @@ export function HeroAsk({ children }: { children: React.ReactNode }) {
         {children}
         <form className="ask" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
           <label className="sr" htmlFor="hero-ask">Întrebarea ta</label>
-          <input id="hero-ask" value={text} onChange={(e) => setText(e.target.value)} placeholder="Cât profit am făcut în iulie?" autoComplete="off" />
+          <input id="hero-ask" value={text} onChange={(e) => setText(e.target.value)} placeholder="EBITDA pe luna iulie" autoComplete="off" />
           <button className="btn orange">Întreabă</button>
         </form>
-        <ul className="chips">{[4, 2, 5, 7].map((i) => <li key={i}><button onClick={() => ask(SUGGESTIONS[i])}>{SUGGESTIONS[i]}</button></li>)}</ul>
+        <ul className="chips">{[4, 2, 7, 5].map((i) => <li key={i}><button onClick={() => ask(SUGGESTIONS[i])}>{SUGGESTIONS[i]}</button></li>)}</ul>
       </div>
       <div className="sheet" ref={sheet} aria-live="polite">
         <p className="asked">{asked}</p>

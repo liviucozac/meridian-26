@@ -1,5 +1,6 @@
 // Toate datele din demo. Firmele, oamenii și cifrele sunt inventate.
-// Sumele sunt în mii de lei, ianuarie - noiembrie 2026.
+// Sumele sunt în mii de lei. Datele calendaristice se socotesc față de azi, în lib/calendar.ts.
+import { LAST, MONTHS, WINDOW, YEAR, YEARS, calendarMonth, fromToday, monthAfter, nameOfMonth, nextDay, toWindow, addDays, workday } from "./calendar";
 
 export type FirmId = "campul" | "silozuri" | "drum";
 
@@ -10,6 +11,7 @@ export type Firm = {
   color: string;
   /** cuvinte după care asistentul recunoaște firma într-o întrebare */
   words: string[];
+  /** ultimele 12 luni încheiate, de la cea mai veche */
   revenue: number[];
   costs: number[];
   lastYear: { revenue: number; profit: number };
@@ -17,7 +19,7 @@ export type Firm = {
   currentAssets: number;
   currentDebts: number;
   loans: number;
-  /** rate și dobânzi plătite în 2026, până în noiembrie */
+  /** rate și dobânzi plătite în ultimele 12 luni */
   loanPayments: number;
   /** cât din venituri vine din vânzarea recoltei */
   harvestShare?: number;
@@ -25,45 +27,41 @@ export type Firm = {
   /** cât la sută din cheltuieli merge pe fiecare categorie, în ordinea din COSTS */
   costShares: number[];
   loanList: { name: string; left: number; until: number }[];
-  /** cu cât schimbă bugetul pe 2027 veniturile (0,05 = +5%) */
-  plan2027: number;
+  /** cu cât schimbă bugetul veniturile (0,05 = +5%) */
+  planGrowth: number;
 };
 
-export const COSTS = ["Salarii", "Motorină și energie", "Semințe și materiale", "Întreținere", "Arendă și chirii", "Asigurări și altele"];
+export const COSTS = ["Cheltuieli de personal", "Combustibil și energie", "Materii prime și materiale", "Mentenanță", "Arendă și chirii", "Asigurări și alte cheltuieli"];
 
-/** „Astăzi” în demo. Facturile și plățile se socotesc față de ziua asta. */
-export const TODAY = "2026-12-21";
 
-export const MONTHS = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie"];
-export const SHORT_MONTHS = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov"];
 
 export const FIRMS: Firm[] = [
   {
     id: "campul", name: "Câmpul Nou", kind: "Fermă, 1.150 ha", color: "var(--campul)", words: ["campul", "ferma", "agricol"],
-    revenue: [420, 380, 510, 620, 700, 980, 2150, 2600, 1480, 900, 640],
-    costs: [510, 540, 690, 760, 720, 810, 1240, 1390, 980, 690, 560],
-    lastYear: { revenue: 10450, profit: 2130 },
-    cash: 1240, currentAssets: 4100, currentDebts: 2350, loans: 3850, loanPayments: 690, harvestShare: 0.72,
-    employees: 23, costShares: [16, 17, 36, 9, 16, 6], plan2027: 0,
-    loanList: [{ name: "Tractoare și combină", left: 2350, until: 2031 }, { name: "Teren agricol", left: 1500, until: 2036 }],
+    revenue: toWindow([420, 380, 510, 620, 700, 980, 2150, 2600, 1480, 900, 640, 450]),
+    costs: toWindow([510, 540, 690, 760, 720, 810, 1240, 1390, 980, 690, 560, 590]),
+    lastYear: { revenue: 10980, profit: 2190 },
+    cash: 1240, currentAssets: 4100, currentDebts: 2350, loans: 3850, loanPayments: 756, harvestShare: 0.66,
+    employees: 23, costShares: [16, 17, 36, 9, 16, 6], planGrowth: 0,
+    loanList: [{ name: "Credit de investiții, utilaje", left: 2350, until: YEAR + 5 }, { name: "Credit ipotecar, teren agricol", left: 1500, until: YEAR + 10 }],
   },
   {
     id: "silozuri", name: "Trei Silozuri", kind: "Depozitare cereale", color: "var(--silozuri)", words: ["siloz", "depozit"],
-    revenue: [310, 295, 330, 340, 335, 360, 520, 610, 580, 470, 430],
-    costs: [250, 248, 262, 270, 268, 290, 365, 410, 398, 345, 322],
-    lastYear: { revenue: 4220, profit: 1010 },
-    cash: 610, currentAssets: 1480, currentDebts: 1020, loans: 2100, loanPayments: 410,
-    employees: 14, costShares: [30, 28, 4, 17, 11, 10], plan2027: 0.05,
-    loanList: [{ name: "Silozul nou", left: 1650, until: 2033 }, { name: "Uscător", left: 450, until: 2029 }],
+    revenue: toWindow([310, 295, 330, 340, 335, 360, 520, 610, 580, 470, 430, 390]),
+    costs: toWindow([250, 248, 262, 270, 268, 290, 365, 410, 398, 345, 322, 318]),
+    lastYear: { revenue: 4610, profit: 1105 },
+    cash: 610, currentAssets: 1480, currentDebts: 1020, loans: 2100, loanPayments: 444,
+    employees: 14, costShares: [30, 28, 4, 17, 11, 10], planGrowth: 0.05,
+    loanList: [{ name: "Credit de investiții, siloz", left: 1650, until: YEAR + 7 }, { name: "Credit de investiții, uscător", left: 450, until: YEAR + 3 }],
   },
   {
     id: "drum", name: "Drum Drept", kind: "Transport marfă, 14 camioane", color: "var(--drum)", words: ["drum", "transport", "camioane"],
-    revenue: [560, 545, 590, 610, 605, 640, 780, 820, 760, 690, 655],
-    costs: [545, 552, 571, 598, 612, 634, 731, 770, 742, 688, 667],
-    lastYear: { revenue: 6980, profit: 420 },
-    cash: 180, currentAssets: 1310, currentDebts: 1420, loans: 1640, loanPayments: 380,
-    employees: 19, costShares: [31, 38, 2, 13, 6, 10], plan2027: 0,
-    loanList: [{ name: "Leasing camioane", left: 1240, until: 2030 }, { name: "Linie de credit", left: 400, until: 2027 }],
+    revenue: toWindow([560, 545, 590, 610, 605, 640, 780, 820, 760, 690, 655, 640]),
+    costs: toWindow([545, 552, 571, 598, 612, 634, 731, 770, 742, 688, 667, 657]),
+    lastYear: { revenue: 7480, profit: 290 },
+    cash: 180, currentAssets: 1310, currentDebts: 1420, loans: 1640, loanPayments: 420,
+    employees: 19, costShares: [31, 38, 2, 13, 6, 10], planGrowth: 0,
+    loanList: [{ name: "Leasing financiar, camioane", left: 1240, until: YEAR + 4 }, { name: "Linie de credit, capital de lucru", left: 400, until: YEAR + 1 }],
   },
 ];
 
@@ -73,43 +71,49 @@ export const firmById = (id: FirmId) => FIRMS.find((f) => f.id === id)!;
 
 export type Invoice = { firm: FirmId; client: string; amount: number; due: string };
 export const INVOICES: Invoice[] = [
-  { firm: "drum", client: "Mobila Stejar Înalt", amount: 245, due: "2026-10-05" },
-  { firm: "drum", client: "Materiale Zid Bun", amount: 190, due: "2026-10-14" },
-  { firm: "drum", client: "Băuturi Izvor Repede", amount: 165, due: "2026-11-20" },
-  { firm: "silozuri", client: "Nutrețuri Valea Mică", amount: 90, due: "2026-12-04" },
-  { firm: "campul", client: "Nutrețuri Valea Mică", amount: 210, due: "2026-12-10" },
-  { firm: "silozuri", client: "Ferma Lanul Alb", amount: 230, due: "2026-12-30" },
-  { firm: "campul", client: "Moara Trei Pietre", amount: 320, due: "2027-01-05" },
-  { firm: "drum", client: "Depozitul Poarta Mare", amount: 140, due: "2027-01-08" },
-  { firm: "silozuri", client: "Agro Șapte Brazi", amount: 175, due: "2027-01-11" },
-  { firm: "drum", client: "Legume Grădina Lungă", amount: 95, due: "2027-01-14" },
-  { firm: "campul", client: "Brutăriile Spicul Nou", amount: 180, due: "2027-01-18" },
-  { firm: "silozuri", client: "Moara Trei Pietre", amount: 160, due: "2027-01-22" },
-  { firm: "campul", client: "Uleiuri Floare Dublă", amount: 150, due: "2027-01-28" },
-  { firm: "drum", client: "Mobila Stejar Înalt", amount: 80, due: "2027-01-29" },
-  { firm: "silozuri", client: "Uleiuri Floare Dublă", amount: 65, due: "2027-02-03" },
-  { firm: "drum", client: "Băuturi Izvor Repede", amount: 65, due: "2027-02-04" },
+  { firm: "drum", client: "Mobila Stejar Înalt", amount: 245, due: fromToday(-77) },
+  { firm: "drum", client: "Materiale Zid Bun", amount: 190, due: fromToday(-68) },
+  { firm: "drum", client: "Băuturi Izvor Repede", amount: 165, due: fromToday(-31) },
+  { firm: "silozuri", client: "Nutrețuri Valea Mică", amount: 90, due: fromToday(-17) },
+  { firm: "campul", client: "Nutrețuri Valea Mică", amount: 210, due: fromToday(-11) },
+  { firm: "silozuri", client: "Ferma Lanul Alb", amount: 230, due: fromToday(9) },
+  { firm: "campul", client: "Moara Trei Pietre", amount: 320, due: fromToday(15) },
+  { firm: "drum", client: "Depozitul Poarta Mare", amount: 140, due: fromToday(18) },
+  { firm: "silozuri", client: "Agro Șapte Brazi", amount: 175, due: fromToday(21) },
+  { firm: "drum", client: "Legume Grădina Lungă", amount: 95, due: fromToday(24) },
+  { firm: "campul", client: "Brutăriile Spicul Nou", amount: 180, due: fromToday(28) },
+  { firm: "silozuri", client: "Moara Trei Pietre", amount: 160, due: fromToday(32) },
+  { firm: "campul", client: "Uleiuri Floare Dublă", amount: 150, due: fromToday(38) },
+  { firm: "drum", client: "Mobila Stejar Înalt", amount: 80, due: fromToday(39) },
+  { firm: "silozuri", client: "Uleiuri Floare Dublă", amount: 65, due: fromToday(44) },
+  { firm: "drum", client: "Băuturi Izvor Repede", amount: 65, due: fromToday(45) },
 ];
 
 export type Payment = { firm: FirmId; name: string; amount: number; due: string };
+// Plățile cu zi fixă: ratele pe 5, salariile pe 8, TVA pe 25.
+const RATES = nextDay(5);
+const WAGES = nextDay(8);
+const VAT = nextDay(25);
+const wages = `Salarii, ${nameOfMonth(addDays(WAGES, -15))}`;
+const fuel = (days: number) => `Combustibil, ${nameOfMonth(fromToday(days - 10))}`;
 export const PAYMENTS: Payment[] = [
-  { firm: "drum", name: "Motorină, decembrie", amount: 165, due: "2026-12-28" },
-  { firm: "campul", name: "Arendă, a doua tranșă", amount: 260, due: "2026-12-29" },
-  { firm: "silozuri", name: "Energie, decembrie", amount: 88, due: "2026-12-30" },
-  { firm: "campul", name: "Rată utilaje și teren", amount: 63, due: "2027-01-05" },
-  { firm: "silozuri", name: "Rată siloz și uscător", amount: 37, due: "2027-01-05" },
-  { firm: "drum", name: "Rată camioane", amount: 35, due: "2027-01-05" },
-  { firm: "campul", name: "Salarii, decembrie", amount: 130, due: "2027-01-08" },
-  { firm: "silozuri", name: "Salarii, decembrie", amount: 94, due: "2027-01-08" },
-  { firm: "drum", name: "Salarii, decembrie", amount: 185, due: "2027-01-08" },
-  { firm: "campul", name: "Semințe pentru primăvară", amount: 420, due: "2027-01-12" },
-  { firm: "drum", name: "Asigurări camioane", amount: 48, due: "2027-01-15" },
-  { firm: "silozuri", name: "Revizie uscător", amount: 72, due: "2027-01-19" },
-  { firm: "campul", name: "TVA", amount: 95, due: "2027-01-25" },
-  { firm: "silozuri", name: "TVA", amount: 41, due: "2027-01-25" },
-  { firm: "drum", name: "TVA", amount: 62, due: "2027-01-25" },
-  { firm: "campul", name: "Îngrășăminte", amount: 310, due: "2027-01-26" },
-  { firm: "drum", name: "Motorină, ianuarie", amount: 150, due: "2027-01-27" },
+  { firm: "drum", name: fuel(7), amount: 165, due: fromToday(7) },
+  { firm: "campul", name: "Arendă, tranșa a doua", amount: 260, due: fromToday(8) },
+  { firm: "silozuri", name: "Energie", amount: 88, due: fromToday(9) },
+  { firm: "campul", name: "Rată credite de investiții", amount: 63, due: RATES },
+  { firm: "silozuri", name: "Rată credite de investiții", amount: 37, due: RATES },
+  { firm: "drum", name: "Rată leasing financiar", amount: 35, due: RATES },
+  { firm: "campul", name: wages, amount: 130, due: WAGES },
+  { firm: "silozuri", name: wages, amount: 94, due: WAGES },
+  { firm: "drum", name: wages, amount: 185, due: WAGES },
+  { firm: "campul", name: "Semințe", amount: 420, due: fromToday(22) },
+  { firm: "drum", name: "Asigurări camioane", amount: 48, due: fromToday(25) },
+  { firm: "silozuri", name: "Mentenanță uscător", amount: 72, due: fromToday(29) },
+  { firm: "campul", name: "TVA", amount: 95, due: VAT },
+  { firm: "silozuri", name: "TVA", amount: 41, due: VAT },
+  { firm: "drum", name: "TVA", amount: 62, due: VAT },
+  { firm: "campul", name: "Îngrășăminte", amount: 310, due: fromToday(36) },
+  { firm: "drum", name: `${fuel(37)}, factura a doua`, amount: 150, due: fromToday(37) },
 ];
 
 /* ---------- oameni ---------- */
@@ -117,32 +121,40 @@ export const PAYMENTS: Payment[] = [
 export type User = { id: string; name: string; role: string; firms: FirmId[] };
 
 export const USERS: User[] = [
-  { id: "andrei", name: "Andrei Marin", role: "Proprietar, trei firme", firms: ["campul", "silozuri", "drum"] },
-  { id: "elena", name: "Elena Stan", role: "Contabilă la Trei Silozuri", firms: ["silozuri"] },
+  { id: "andrei", name: "Andrei Marin", role: "Asociat unic, trei societăți", firms: ["campul", "silozuri", "drum"] },
+  { id: "elena", name: "Elena Stan", role: "Contabil-șef, Trei Silozuri", firms: ["silozuri"] },
 ];
 
 /* ---------- documente ---------- */
 
 export type DocKind = "raport" | "trimestru" | "indicatori" | "costuri" | "date" | "facturi" | "credite" | "buget" | "contract";
+/** month: poziția din WINDOW la care se referă documentul */
 export type Doc = { id: string; name: string; category: string; firm: FirmId; date: string; kind: DocKind; month: number; format: "PDF" | "Excel" };
 
-export const CATEGORIES = ["Rapoarte lunare", "Analize", "Date financiare", "Credite", "Contracte"];
+export const CATEGORIES = ["Rapoarte de management", "Analize", "Date financiare", "Finanțare", "Contracte"];
+/** Bugetul se face din noiembrie pentru anul care vine. */
+export const PLAN_YEAR = Number(fromToday(60).slice(0, 4));
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const doc = (firm: FirmId, id: string, name: string, category: string, date: string, kind: DocKind, format: Doc["format"] = "PDF", month = 10): Doc =>
+const doc = (firm: FirmId, id: string, name: string, category: string, date: string, kind: DocKind, format: Doc["format"] = "PDF", month = LAST): Doc =>
   ({ id: `${firm}-${id}`, name, category, firm, date, kind, month, format });
 
+// Un trimestru se poate analiza dacă toate cele trei luni sunt încheiate, iar analiza apare pe 18.
+const quarters = WINDOW.flatMap((_, i) => {
+  const date = workday(monthAfter(i, 18));
+  return i >= 2 && calendarMonth(i) % 3 === 2 && date <= fromToday(0) ? [{ i, date, name: `Analiza trimestrului ${(calendarMonth(i) + 1) / 3}, ${YEARS[i]}` }] : [];
+});
+
 export const DOCS: Doc[] = FIRMS.flatMap(({ id }): Doc[] => [
-  // Raportul unei luni apare în luna următoare.
-  ...MONTHS.map((m, i) => doc(id, `raport-${i + 1}`, `Raport lunar, ${m} 2026`, "Rapoarte lunare", `2026-${pad(i + 2)}-${pad(8 + (i % 3))}`, "raport", "PDF", i)),
-  ...[1, 2, 3].map((q) => doc(id, `trimestru-${q}`, `Analiza trimestrului ${q}`, "Analize", `2026-${pad(q * 3 + 1)}-18`, "trimestru", "PDF", q * 3 - 1)),
-  doc(id, "analiza", "Analiza indicatorilor", "Analize", "2026-12-09", "indicatori"),
-  doc(id, "costuri", "Unde s-au dus banii în 2026", "Analize", "2026-12-14", "costuri"),
-  doc(id, "buget", "Buget 2027, prima variantă", "Analize", "2026-12-15", "buget"),
-  doc(id, "date", "Venituri și cheltuieli 2026", "Date financiare", "2026-12-07", "date", "Excel"),
-  doc(id, "facturi", "Facturi de încasat", "Date financiare", "2026-12-21", "facturi", "Excel"),
-  doc(id, "credite", "Situația creditelor", "Credite", "2026-12-11", "credite"),
-  doc(id, "contract", "Contract de colaborare", "Contracte", "2026-01-15", "contract"),
+  ...WINDOW.map((_, i) => doc(id, `raport-${i + 1}`, `Raport de management, ${MONTHS[i]} ${YEARS[i]}`, "Rapoarte de management", workday(monthAfter(i, 10)), "raport", "PDF", i)),
+  ...quarters.map((q) => doc(id, `trimestru-${q.i + 1}`, q.name, "Analize", q.date, "trimestru", "PDF", q.i)),
+  doc(id, "analiza", "Analiza indicatorilor financiari", "Analize", workday(monthAfter(LAST, 10)), "indicatori"),
+  doc(id, "costuri", "Structura cheltuielilor", "Analize", workday(fromToday(-7)), "costuri"),
+  doc(id, "buget", `Buget ${PLAN_YEAR}, versiunea 1`, "Analize", workday(fromToday(-5)), "buget"),
+  doc(id, "date", "Venituri, cheltuieli și EBITDA, 12 luni", "Date financiare", workday(monthAfter(LAST, 9)), "date", "Excel"),
+  doc(id, "facturi", "Balanța creanțelor", "Date financiare", fromToday(0), "facturi", "Excel"),
+  doc(id, "credite", "Situația datoriei financiare", "Finanțare", workday(fromToday(-10)), "credite"),
+  doc(id, "contract", "Contract de consultanță", "Contracte", workday(fromToday(-437)), "contract"),
 ]).sort((a, b) => b.date.localeCompare(a.date));
 
+export * from "./calendar";
 export * from "./meetings";
