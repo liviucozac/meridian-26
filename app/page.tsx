@@ -5,6 +5,9 @@ import { HeroAsk } from "@/components/home/HeroAsk";
 import { MeetingDemo } from "@/components/home/MeetingDemo";
 import { ConceptNote } from "@/components/ConceptNote";
 import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { CashDemo } from "@/components/home/CashDemo";
+import { CONSULTANTS } from "@/lib/data";
 import { AUTHOR, WHATSAPP } from "@/lib/concept";
 
 export default function Home() {
@@ -18,8 +21,8 @@ export default function Home() {
         </svg>
         <header className="site-nav wrap">
           <Link href="/" aria-label="Meridian 26, prima pagină"><Logo /></Link>
-          <nav aria-label="Pagina"><a href="#firme">Firmele tale</a><a href="#sedinte">Ședințe</a><a href="#acces">Siguranță</a></nav>
-          <Link className="btn light" href="/login">Intră în cont</Link>
+          <nav aria-label="Pagina"><a href="#firme">Firmele tale</a><a href="#bani">Bani</a><a href="#sedinte">Ședințe</a><a href="#acces">Siguranță</a><a href="#intrebari">Întrebări</a></nav>
+          <div className="nav-end"><ThemeToggle /><Link className="btn light" href="/login">Intră în cont</Link></div>
         </header>
         <main className="wrap">
           <HeroAsk>
@@ -33,6 +36,12 @@ export default function Home() {
         <h2>Ai trei firme. Deschizi un singur cont.</h2>
         <p className="lead">Bifează una, două sau toate și cifrele se adună singure. Vezi imediat care firmă le duce pe celelalte în spate.</p>
         <FirmsDemo />
+      </section>
+
+      <section className="wrap block after" id="bani">
+        <h2>Afli că rămâi fără bani înainte să rămâi</h2>
+        <p className="lead">Drum Drept are profit, dar trei clienți întârzie cu plata. Vezi ziua în care contul trece pe minus și ce se schimbă dacă plătesc.</p>
+        <CashDemo />
       </section>
 
       <section className="wine" id="sedinte">
@@ -59,6 +68,37 @@ export default function Home() {
           <li><b>Pe la jumătate</b><p>Ne vedem o jumătate de oră și hotărâm împreună ce urmează.</p></li>
           <li><b>Oricând</b><p>Întrebi asistentul. Dacă nu știe, îți răspunde un om.</p></li>
         </ol>
+      </section>
+
+      <section className="wrap block after services">
+        <div>
+          <h2>De ce ne ocupăm</h2>
+          <dl>
+            <div><dt>Raportul lunar</dt><dd>Cifrele fiecărei firme și ale grupului, explicate fără jargon.</dd></div>
+            <div><dt>Bani în cont</dt><dd>Ce intră, ce iese și când rămâi descoperit.</dd></div>
+            <div><dt>Credite</dt><dd>Comparăm ofertele băncilor și îți spunem dacă firma le poate duce.</dd></div>
+            <div><dt>Buget</dt><dd>Un plan pentru anul viitor, verificat în fiecare lună.</dd></div>
+            <div><dt>Clienți care întârzie</dt><dd>Pregătim notificările, tu doar le aprobi.</dd></div>
+          </dl>
+        </div>
+        <div>
+          <h2>Cu cine vorbești</h2>
+          <ul className="team">
+            <li><span className="avatar">IV</span><p><b>{CONSULTANTS.ioana}</b><br />Consultant. Conduce ședințele și răspunde când asistentul nu știe.</p></li>
+            <li><span className="avatar">MD</span><p><b>{CONSULTANTS.matei}</b><br />Analist financiar. Face rapoartele și scenariile.</p></li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="wrap block after" id="intrebari">
+        <h2>Întrebări pe care le primim des</h2>
+        <div className="faq">
+          <details><summary>Îmi schimb contabilul?</summary><p>Nu. Lucrăm cu cel pe care îl ai. El ține actele, noi îți spunem ce înseamnă.</p></details>
+          <details><summary>Asistentul poate să greșească?</summary><p>De aceea arată mereu sursa. Apeși pe ea și vezi documentul sau minutul din ședință. Dacă nu găsește răspunsul, spune că nu știe.</p></details>
+          <details><summary>Cine îmi vede cifrele?</summary><p>Doar cine aprobi tu, și doar firmele pe care le alegi. Intrarea în cont cere și un cod de pe telefon.</p></details>
+          <details><summary>Sunteți obligați să înregistrați ședințele?</summary><p>Nu. Înregistrăm numai dacă toți cei prezenți sunt de acord. Altfel primești doar rezumatul.</p></details>
+          <details><summary>Merge și pentru o singură firmă?</summary><p>Da. Contul arată la fel, iar când deschizi a doua firmă o adăugăm lângă prima.</p></details>
+        </div>
       </section>
 
       <section className="closing">

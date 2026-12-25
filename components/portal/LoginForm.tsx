@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useAccount } from "@/components/Account";
 import { ConceptNote } from "@/components/ConceptNote";
 import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { USERS } from "@/lib/data";
 
 const CODE = "482913";
@@ -33,7 +34,7 @@ export function LoginForm() {
 
   return (
     <div className="login">
-      <header className="wrap"><Link href="/" aria-label="Meridian 26, prima pagină"><Logo /></Link></header>
+      <header className="wrap"><Link href="/" aria-label="Meridian 26, prima pagină"><Logo /></Link><ThemeToggle /></header>
       <main>
         <div className="login-card">
           {step === "user" ? (

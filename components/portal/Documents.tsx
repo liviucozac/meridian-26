@@ -12,10 +12,12 @@ const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\
 export function Documents() {
   const { user, selected } = useAccount();
   const router = useRouter();
-  const openId = useSearchParams().get("doc");
+  const params = useSearchParams();
+  const openId = params.get("doc");
   const [category, setCategory] = useState("");
   const [month, setMonth] = useState("");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(params.get("q") ?? "");
+  const [shown, setShown] = useState(12);
   if (!user) return null;
 
   const mine = DOCS.filter((d) => selected.includes(d.firm));
@@ -27,6 +29,7 @@ export function Documents() {
   return (
     <>
       <h1>Documente</h1>
+      <p className="count">{list.length} {list.length === 1 ? "document" : list.length >= 20 ? "de documente" : "documente"}</p>
       <div className="filters">
         <label className="search"><span className="sr">Caută</span><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Caută un document" /></label>
         <label><span className="sr">Categoria</span><select value={category} onChange={(e) => setCategory(e.target.value)}><option value="">Toate categoriile</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
@@ -34,7 +37,7 @@ export function Documents() {
       </div>
       {list.length ? (
         <ul className="docs">
-          {list.map((d) => (
+          {list.slice(0, shown).map((d) => (
             <li key={d.id}><button onClick={() => router.push(`/cont/documente?doc=${d.id}`, { scroll: false })}>
               <span className={`format ${d.format.toLowerCase()}`}>{d.format}</span>
               <span className="doc-name"><b>{d.name}</b><br /><i className="dot" style={{ background: firmById(d.firm).color }} />{firmById(d.firm).name}, {d.category.toLowerCase()}</span>
@@ -45,6 +48,7 @@ export function Documents() {
       ) : (
         <p className="empty">Niciun document nu se potrivește. <button className="link" onClick={() => { setSearch(""); setCategory(""); setMonth(""); }}>Șterge filtrele</button></p>
       )}
+      {list.length > shown && <button className="btn quiet more" onClick={() => setShown(shown + 20)}>Arată mai multe, încă {list.length - shown}</button>}
       {open && <DocumentView key={open.id} doc={open} onClose={() => router.push("/cont/documente", { scroll: false })} />}
     </>
   );

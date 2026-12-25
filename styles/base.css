@@ -1,8 +1,25 @@
 :root {
-  --deep: #3a0d22; --wine: #8a2350; --orange: #d9692b; --orange-soft: #f0915a;
-  --bg: #f4f1f4; --paper: #fff; --ink: #26131c; --muted: #6b5862; --line: #dfd6dc;
-  --good: #1d6b45; --bad: #a83e0c; --bad-bg: #fdeee5;
+  color-scheme: light;
+  --deep: #3a0d22; --wine: #8a2350; --wine-hover: #6f1a3f; --orange: #d9692b; --orange-soft: #f0915a;
+  --bg: #f4f1f4; --paper: #fff; --field: #fff; --ink: #26131c; --muted: #6b5862; --line: #dfd6dc; --edge: #b9a9b2;
+  --accent: #8a2350; --active: #f8e9ef; --grid: #ece6ea; --zero: #a8979f; --tip: #26131c;
+  --good: #1d6b45; --good-bg: #dff0e7; --bad: #a83e0c; --bad-bg: #fdeee5;
+  /* culorile firmelor, verificate și pentru daltonism */
+  --campul: #8a2350; --silozuri: #d9692b; --drum: #3f7fbf;
   --head: "Libre Caslon Condensed", "Times New Roman", serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --deep: #2b0a1a; --wine: #a5316a; --wine-hover: #bd4480;
+  --bg: #150b10; --paper: #23151c; --field: #2c1b24; --ink: #f4eaef; --muted: #bda9b3; --line: #402c37; --edge: #6b5060;
+  --accent: #f3a3c3; --active: #3a1e2c; --grid: #35232d; --zero: #86707b; --tip: #0c0609;
+  --good: #74d3a1; --good-bg: #17382a; --bad: #ffa273; --bad-bg: #3d2114;
+  --campul: #c4487f; --silozuri: #d9692b; --drum: #4a8fd0;
+}
+/* Documentele rămân foi albe, ca la tipar. */
+:root[data-theme="dark"] .paper {
+  color-scheme: light; --paper: #fff; --ink: #26131c; --muted: #6b5862; --line: #dfd6dc; --wine: #8a2350; --good: #1d6b45; --bad: #a83e0c;
+  background: #fff; color: #26131c;
 }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -21,10 +38,10 @@ ul, ol { padding: 0; list-style: none; }
 .logo { display: inline-flex; align-items: center; gap: .55rem; font: 500 1.4rem/1 var(--head); white-space: nowrap; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem 1.1rem; border: 1px solid transparent; border-radius: 6px; background: var(--wine); color: #fff; font-weight: 600; text-decoration: none; transition: background .15s, border-color .15s; }
-.btn:hover { background: #6f1a3f; }
-.btn.orange { background: #c4561b; } .btn.orange:hover { background: #a84612; }
+.btn:hover { background: var(--wine-hover); }
+.btn.orange { background: #bb4f16; } .btn.orange:hover { background: #a84612; }
 .btn.light { background: transparent; border-color: rgb(255 255 255 / .45); color: #fff; } .btn.light:hover { background: rgb(255 255 255 / .12); }
-.btn.quiet { background: transparent; border-color: var(--line); color: var(--ink); } .btn.quiet:hover { border-color: var(--wine); }
+.btn.quiet { background: transparent; border-color: var(--line); color: var(--ink); } .btn.quiet:hover { border-color: var(--accent); }
 .btn.wide { width: 100%; }
 .link { border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
 .nowrap { white-space: nowrap; }
@@ -32,12 +49,12 @@ ul, ol { padding: 0; list-style: none; }
 .dot { display: inline-block; width: .65rem; height: .65rem; border-radius: 2px; margin-right: .5rem; }
 
 .concept { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 2rem; padding: 1rem 1.25rem; font-size: .85rem; color: var(--muted); }
-.concept a { color: var(--wine); font-weight: 600; }
+.concept a { color: var(--accent); font-weight: 600; }
 
 .dialog { margin: auto; padding: 0; border: 0; border-radius: 10px; width: min(480px, 100% - 2rem); color: var(--ink); background: var(--paper); }
 .dialog::backdrop { background: rgb(38 8 22 / .6); }
 .dialog[open] { animation: rise .22s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 .dialog-body { padding: 1.5rem; } .dialog-body h2 { font-size: 1.8rem; margin-bottom: .8rem; } .dialog-body .btn { margin-top: .9rem; }
-textarea { display: block; width: 100%; margin-top: .3rem; padding: .7rem; border: 1px solid #b9a9b2; border-radius: 6px; resize: vertical; }
+textarea { display: block; width: 100%; margin-top: .3rem; padding: .7rem; border: 1px solid var(--edge); background: var(--field); border-radius: 6px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

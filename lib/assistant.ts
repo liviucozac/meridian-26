@@ -2,7 +2,7 @@
 // răspunsul din datele firmelor la care are acces utilizatorul.
 // Într-un proiect real, aici ar fi apelul către AI, cu aceleași reguli de acces.
 import { CONSULTANTS, FIRMS, MEETINGS, MONTHS, type Firm, type FirmId, type Line, type Meeting } from "./data";
-import { LIMITS, clock, coverage, day, decimal, liquidity, money, percent, sum, totals, warnings } from "./finance";
+import { LIMITS, cashGap, cashLine, clock, costBreakdown, coverage, day, daysLate, decimal, invoicesOf, lateInvoices, liquidity, money, paymentsOf, percent, sum, totals, warnings } from "./finance";
 
 export type Source = { label: string; href: string };
 export type Answer = {
@@ -23,6 +23,9 @@ export const SUGGESTIONS = [
   "Ce am decis despre creditul pentru camioane?",
   "Ce se întâmplă dacă vând recolta cu 10% mai ieftin?",
   "Ce ar trebui să mă îngrijoreze?",
+  "Cine îmi datorează bani?",
+  "Rămân fără bani luna viitoare?",
+  "Pe ce cheltuiesc cel mai mult?",
   "Ce s-a spus la minutul 5?",
   "Câte datorii am în total?",
   "Ce am de făcut până la următoarea ședință?",
@@ -78,16 +81,66 @@ export function answer(question: string, selected: FirmId[], allowed: FirmId[]):
     const line = [...m.lines].reverse().find((l) => l.at < at + 60) ?? m.lines[0];
     return { text: `În jurul minutului ${minute[1]} vorbea ${line.who}:`, quote: quoteFrom(m, line), sources: [meetingSource(m)] };
   }
+  /* ---------- facturi, plăți, bani în cont ---------- */
+  const moneyPage: Source = { label: "Facturi și plăți", href: "/cont/facturi" };
+  const nameOf = (id: FirmId) => FIRMS.find((f) => f.id === id)!.name;
+  if (has(q, "datoreaza", "neplatit", "restant", "intarzi", "de incasat", "facturi", "rau platnic", "rau-platnic")) {
+    const list = invoicesOf(ids);
+    const late = lateInvoices(ids);
+    const total = sum(list.map((x) => x.amount));
+    return {
+      text: `Ai de încasat ${money(total)}. ${late.length ? `Din ei, ${money(sum(late.map((x) => x.amount)))} sunt întârziați. Cel mai mult întârzie ${[...late].sort((x, y) => daysLate(y.due) - daysLate(x.due))[0].client}.` : "Nimeni nu e în întârziere."}`,
+      table: late.length ? { head: ["Întârziat", "Firma ta", "Suma", "Zile"], rows: late.map((x) => [x.client, nameOf(x.firm), money(x.amount), String(daysLate(x.due))]) } : undefined,
+      sources: [moneyPage],
+    };
+  }
+  if (has(q, "fara bani", "ajung banii", "luna viitoare", "de zile", "imi ajung", "pe minus")) {
+    const gaps = firms.map((f) => ({ f, gap: cashGap(f.id), saved: !cashGap(f.id, true) })).filter((x) => x.gap);
+    return {
+      text: gaps.length
+        ? gaps.map(({ f, gap, saved }) => `${f.name} ajunge pe minus pe ${day(gap!.date, false)}, dacă nu se schimbă nimic. ${saved ? `Dacă plătesc clienții întârziați, are bani tot timpul.` : ""}`).join(" ")
+        : `Nu. ${one ? firms[0].name : "Fiecare firmă aleasă"} are bani în cont până la sfârșitul lunii ianuarie.`,
+      table: { head: ["Firma", "Azi", "La 30 ianuarie"], rows: firms.map((f) => [f.name, money(f.cash), money(cashLine([f.id]).at(-1)!.balance)]) },
+      sources: [moneyPage], estimate: true,
+    };
+  }
+  if (has(q, "de platit", "scaden", "ce platesc", "plati")) {
+    const list = paymentsOf(ids).sort((x, y) => x.due.localeCompare(y.due));
+    return {
+      text: `Până la sfârșitul lunii ianuarie ai de plătit ${money(sum(list.map((x) => x.amount)))}. Urmează:`,
+      table: { head: ["Plata", "Firma", "Data", "Suma"], rows: list.slice(0, 6).map((x) => [x.name, nameOf(x.firm), day(x.due, false), money(x.amount)]) },
+      sources: [moneyPage],
+    };
+  }
+  if (has(q, "cheltuiesc", "unde se duc", "salari", "motorin", "energie", "arend", "chiri", "pe ce ")) {
+    const parts = costBreakdown(firms);
+    const wanted = has(q, "salari") ? "Salarii" : has(q, "motorin", "energie") ? "Motorină și energie" : has(q, "arend", "chiri") ? "Arendă și chirii" : parts[0].name;
+    const p = parts.find((x) => x.name === wanted)!;
+    return {
+      text: `${p === parts[0] && wanted === parts[0].name ? "Cel mai mult se duce pe" : "Pe"} ${wanted.toLowerCase()}: ${money(p.amount)} din ianuarie până în noiembrie, adică ${Math.round(p.share * 100)}% din cheltuieli.`,
+      table: { head: ["Pe ce", "Suma", "Din total"], rows: parts.map((x) => [x.name, money(x.amount), `${Math.round(x.share * 100)}%`]) },
+      sources: firms.map((f) => ({ label: `${f.name}, unde s-au dus banii`, href: `/cont/documente?doc=${f.id}-costuri` })),
+    };
+  }
+  if (has(q, "angajat", "cati oameni")) {
+    return { text: `Ai ${sum(firms.map((f) => f.employees))} de angajați${one ? ` la ${firms[0].name}` : " în total"}.`, table: { head: ["Firma", "Angajați"], rows: firms.map((f) => [f.name, String(f.employees)]) }, sources: firms.map((f) => ({ label: `${f.name}, unde s-au dus banii`, href: `/cont/documente?doc=${f.id}-costuri` })) };
+  }
+
   if (has(q, "de facut", "sarcin", "termen", "task")) {
     const tasks = meetings.flatMap((m) => m.tasks.map((x) => ({ ...x, m }))).filter((x) => ids.includes(x.firm));
     if (!tasks.length) return { text: "Nu ai nimic de făcut pentru firmele alese.", sources: [] };
     return {
       text: tasks.length === 1 ? "Ai un singur lucru de făcut:" : `Ai ${tasks.length} lucruri de făcut:`,
       list: tasks.sort((a, b) => a.due.localeCompare(b.due)).map((x) => `${x.text}, până pe ${day(x.due, false)}`),
-      sources: [meetingSource(tasks[0].m)],
+      sources: [...new Set(tasks.map((x) => x.m))].map(meetingSource),
     };
   }
-  if (has(q, "decis", "hotarat", "credit", "imprumut", "leasing")) {
+  if (has(q, "decis", "hotarat") && !has(q, "credit", "imprumut", "leasing")) {
+    const m = meetings[0];
+    if (!m) return unknown("Nu ai nicio ședință în cont pentru firmele alese.");
+    return { text: `La ultima ședință, ${m.title.charAt(0).toLowerCase()}${m.title.slice(1)}, ați hotărât:`, list: m.decisions, sources: [meetingSource(m)] };
+  }
+  if (has(q, "credit", "imprumut", "leasing") && !has(q, "credite")) {
     const m = meetings.find((x) => x.lines.some((l) => l.topic === "credit"));
     if (!m) return unknown("Nu s-a discutat niciun credit în ședințele pe care le poți vedea.");
     const line = m.lines.find((l) => l.topic === "credit")!;
@@ -126,7 +179,7 @@ export function answer(question: string, selected: FirmId[], allowed: FirmId[]):
   }
 
   /* ---------- cifre ---------- */
-  if (has(q, "dscr", "acoper", "rate")) {
+  if (has(q, "dscr", "acoper", " rate")) {
     return {
       text: "DSCR arată de câte ori îți acoperă profitul ratele la bancă. La 1 dai băncii tot ce câștigi; băncile vor de obicei peste 1,2.",
       table: { head: ["Firma", "Profit 2026", "Rate plătite", "DSCR"], rows: firms.map((f) => [f.name, money(totals(f).profit), money(f.loanPayments), decimal(coverage(f))]) },
@@ -138,7 +191,7 @@ export function answer(question: string, selected: FirmId[], allowed: FirmId[]):
     if (!bad.length) return { text: `Niciun indicator sub prag la ${names(firms)}. Lichiditatea și acoperirea ratelor sunt în regulă.`, sources: firms.map(analysis) };
     return { text: `${names(bad)} are nevoie de atenție. ${firms.length > bad.length ? "Restul firmelor sunt în regulă." : ""}`.trim(), list: bad.flatMap(warnings), sources: bad.map(analysis) };
   }
-  if (has(q, "datori", "indatorat", "banca")) {
+  if (has(q, "datori", "indatorat", "banca", "credite")) {
     const total = sum(firms.map((f) => f.loans));
     return {
       text: one ? `${firms[0].name} are credite de ${money(total)}.` : `Ai credite de ${money(total)} în total. Cel mai mult la ${[...firms].sort((a, b) => b.loans - a.loans)[0].name}.`,

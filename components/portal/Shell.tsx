@@ -8,8 +8,9 @@ import { ConceptNote } from "@/components/ConceptNote";
 import { ConsultantDialog } from "@/components/ConsultantDialog";
 import { FirmPicker } from "@/components/FirmPicker";
 import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
-const PAGES = [["/cont", "Cifrele"], ["/cont/asistent", "Asistent"], ["/cont/sedinte", "Ședințe"], ["/cont/documente", "Documente"]];
+const PAGES = [["/cont", "Cifrele"], ["/cont/asistent", "Asistent"], ["/cont/facturi", "Facturi"], ["/cont/sedinte", "Ședințe"], ["/cont/documente", "Documente"]];
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { ready, user, selected, select, signOut } = useAccount();
@@ -31,7 +32,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="side-end">
           <button className="btn light" onClick={() => setDialog(true)}>Vorbește cu un consultant</button>
           <p><b>{user.name}</b><br />{user.role}</p>
-          <button className="link" onClick={() => { setLeaving(true); signOut(); router.push("/"); }}>Ieși din cont</button>
+          <div className="side-row"><button className="link" onClick={() => { setLeaving(true); signOut(); router.push("/"); }}>Ieși din cont</button><ThemeToggle /></div>
         </div>
       </aside>
       <div className="content">

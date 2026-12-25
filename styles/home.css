@@ -14,7 +14,7 @@
 .sheet .asked { padding-bottom: .8rem; margin-bottom: .9rem; border-bottom: 1px solid var(--line); }
 .block { padding-block: 3.5rem; } .block h2, .closing h2 { font-size: clamp(2.1rem, 4.2vw, 3.2rem); } .block .lead { margin: .7rem 0 1.4rem; }
 .panel { display: grid; gap: 1.4rem; padding: 1.5rem; border-radius: 10px; background: var(--paper); } .panel > * { min-width: 0; }
-.wine { background: var(--wine); color: #fff; }
+.wine { background: #8a2350; } [data-theme="dark"] .wine { background: #64183a; } .wine { color: #fff; }
 .split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 3rem; align-items: center; } .split > * { min-width: 0; }
 .timeline-title { font-size: .95rem; }
 .track { position: relative; height: 2px; margin: 3.2rem .8rem 1.6rem; background: rgb(255 255 255 / .4); }

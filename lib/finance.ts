@@ -1,6 +1,6 @@
 // Calculele. Portalul, rapoartele și asistentul folosesc aceleași funcții,
 // deci o cifră nu poate să difere de la un ecran la altul.
-import type { Firm } from "./data";
+import { COSTS, FIRMS, INVOICES, PAYMENTS, TODAY, type Firm, type FirmId } from "./data";
 
 export const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
@@ -27,6 +27,48 @@ export function warnings(f: Firm) {
   if (profit < f.lastYear.profit * 0.7) list.push(`Profitul a scăzut de la ${money(f.lastYear.profit)} la ${money(profit)} față de anul trecut.`);
   return list;
 }
+
+/* ---------- cheltuieli, facturi, bani în cont ---------- */
+
+/** Cheltuielile pe categorii, pentru una sau mai multe firme, de la cea mai mare. */
+export function costBreakdown(firms: Firm[], costsOf = (f: Firm) => totals(f).costs) {
+  const total = sum(firms.map(costsOf));
+  return COSTS.map((name, i) => {
+    const amount = sum(firms.map((f) => (costsOf(f) * f.costShares[i]) / 100));
+    return { name, amount, share: amount / total };
+  }).sort((a, b) => b.amount - a.amount);
+}
+
+const DAY = 86_400_000;
+const at = (iso: string) => Date.parse(`${iso}T12:00:00Z`);
+/** Zile de întârziere față de „astăzi”. Negativ înseamnă că mai e timp. */
+export const daysLate = (due: string) => Math.round((at(TODAY) - at(due)) / DAY);
+export const invoicesOf = (ids: FirmId[]) => INVOICES.filter((x) => ids.includes(x.firm));
+export const lateInvoices = (ids: FirmId[]) => invoicesOf(ids).filter((x) => daysLate(x.due) > 0);
+export const paymentsOf = (ids: FirmId[]) => PAYMENTS.filter((x) => ids.includes(x.firm));
+
+export type CashDay = { date: string; balance: number; events: { name: string; amount: number }[] };
+export const CASH_DAYS = 40;
+
+/**
+ * Banii din conturi, zi cu zi. Facturile la termen se socotesc încasate în ziua scadenței.
+ * Cele întârziate intră doar dacă presupunem că sunt plătite pe 4 ianuarie.
+ */
+export function cashLine(ids: FirmId[], latePay = false): CashDay[] {
+  const moves = [
+    ...invoicesOf(ids).map((x) => ({ date: daysLate(x.due) > 0 ? (latePay ? "2027-01-04" : "") : x.due, name: x.client, amount: x.amount })),
+    ...paymentsOf(ids).map((x) => ({ date: x.due, name: x.name, amount: -x.amount })),
+  ];
+  let balance = sum(FIRMS.filter((f) => ids.includes(f.id)).map((f) => f.cash));
+  return Array.from({ length: CASH_DAYS + 1 }, (_, i) => {
+    const date = new Date(at(TODAY) + i * DAY).toISOString().slice(0, 10);
+    const events = moves.filter((m) => m.date === date);
+    balance += sum(events.map((e) => e.amount));
+    return { date, balance, events };
+  });
+}
+/** Prima zi în care contul firmei trece pe minus, dacă există. */
+export const cashGap = (id: FirmId, latePay = false) => cashLine([id], latePay).find((d) => d.balance < 0);
 
 /* ---------- formatare ---------- */
 

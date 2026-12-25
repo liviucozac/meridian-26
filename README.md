@@ -14,11 +14,12 @@ Apoi deschide http://localhost:3000. Pe pagina de login alegi un cont și apeși
 
 | Ce | Unde |
 | --- | --- |
-| Firme, cifre, ședințe, documente, oameni | `lib/data.ts` |
+| Firme, cifre, facturi, plăți, documente | `lib/data.ts` |
+| Ședințe, consultanți | `lib/meetings.ts` |
 | Calcule și praguri | `lib/finance.ts` |
 | Întrebările pe care le înțelege asistentul | `lib/assistant.ts` |
 | Nota de concept și linkul de WhatsApp | `lib/concept.ts` |
-| Culori și fonturi | `styles/base.css` |
+| Culori (temă deschisă și închisă), fonturi | `styles/base.css` |
 
 ## Ce e demo
 

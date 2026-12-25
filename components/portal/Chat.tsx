@@ -32,7 +32,7 @@ export function Chat() {
   useEffect(() => { if (fromLink && done.current !== fromLink) { done.current = fromLink; ask(fromLink); } }, [fromLink, ask]);
   useEffect(() => { if (turns.length) end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [turns]);
 
-  const ideas = SUGGESTIONS.filter((s) => !turns.some((t) => t.question === s)).slice(0, turns.length ? 3 : 8);
+  const ideas = SUGGESTIONS.filter((s) => !turns.some((t) => t.question === s)).slice(0, turns.length ? 3 : SUGGESTIONS.length);
   return (
     <div className="chat">
       <h1>Asistent</h1>

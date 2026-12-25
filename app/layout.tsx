@@ -14,6 +14,8 @@ import "@/styles/answer.css";
 import "@/styles/overview.css";
 import "@/styles/home.css";
 import "@/styles/portal.css";
+import "@/styles/money.css";
+import { THEME_SCRIPT } from "@/lib/theme";
 import { AccountProvider } from "@/components/Account";
 
 export const metadata: Metadata = {
@@ -25,7 +27,8 @@ export const viewport: Viewport = { themeColor: "#3a0d22" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ro">
+    <html lang="ro" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
       <body><AccountProvider>{children}</AccountProvider></body>
     </html>
   );

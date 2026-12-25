@@ -1,5 +1,5 @@
 .picker { display: flex; flex-wrap: wrap; gap: .4rem; }
-.pick { display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: 0 .85rem; border: 1px solid #c9bac3; border-radius: 6px; background: #fff; color: var(--muted); }
+.pick { display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: 0 .85rem; border: 1px solid var(--edge); border-radius: 6px; background: var(--paper); color: var(--muted); }
 .pick i { width: .7rem; height: .7rem; border-radius: 2px; opacity: .35; }
 .pick[aria-pressed=true] { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); } .pick[aria-pressed=true] i { opacity: 1; }
 .overview { display: grid; gap: 1.5rem; min-width: 0; } .overview > * { min-width: 0; }
@@ -9,22 +9,22 @@
 .totals > div:not(.main) { align-self: start; padding-top: .3rem; }
 .change { font-size: .9rem; color: var(--good); font-weight: 500; margin-top: .15rem; } .change.down { color: var(--bad); }
 .chart header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 1.5rem; }
-.segments { display: inline-flex; border: 1px solid #c9bac3; border-radius: 6px; overflow: hidden; }
-.segments button { min-height: 40px; padding: 0 .9rem; border: 0; background: #fff; } .segments button + button { border-left: 1px solid #c9bac3; }
-.segments button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.segments { display: inline-flex; border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; }
+.segments button { min-height: 40px; padding: 0 .9rem; border: 0; background: var(--paper); } .segments button + button { border-left: 1px solid var(--edge); }
+.segments button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
 .segments button:focus-visible { outline-offset: -3px; }
 .legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .9rem; } .legend i { display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .4rem; }
 .plot { position: relative; height: 250px; margin: 1.3rem 0 1.8rem 3.6rem; }
-.grid { position: absolute; left: 0; right: 0; border-top: 1px solid #ece6ea; } .grid.zero { border-color: #a8979f; z-index: 1; }
+.grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--grid); } .grid.zero { border-color: var(--zero); z-index: 1; }
 .grid span { position: absolute; right: calc(100% + .6rem); top: -.65em; font-size: .8rem; line-height: 1.3; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .columns { position: absolute; inset: 0; display: flex; }
 .column { position: relative; flex: 1; min-width: 0; padding: 0; border: 0; background: none; border-radius: 4px; }
 .column.on { background: rgb(138 35 80 / .07); }
 .stack { position: absolute; left: 50%; width: min(26px, 62%); transform: translateX(-50%); display: flex; }
 .stack.up { top: 0; flex-direction: column-reverse; } .stack.down { bottom: 0; flex-direction: column; }
-.stack i { display: block; flex: none; transition: height .5s cubic-bezier(.2, .8, .2, 1); box-shadow: inset 0 0 0 1px #fff; border-radius: 3px; }
+.stack i { display: block; flex: none; transition: height .5s cubic-bezier(.2, .8, .2, 1); box-shadow: inset 0 0 0 1px var(--paper); border-radius: 3px; }
 .month { position: absolute; top: calc(100% + .35rem); left: 0; right: 0; text-align: center; font-size: .82rem; color: var(--muted); }
-.tip { position: absolute; top: 0; z-index: 5; white-space: nowrap; display: grid; gap: .15rem; min-width: 215px; padding: .6rem .8rem; border-radius: 6px; background: var(--ink); color: #fff; font-size: .87rem; pointer-events: none; }
+.tip { position: absolute; top: 0; z-index: 5; white-space: nowrap; display: grid; gap: .15rem; min-width: 215px; padding: .6rem .8rem; border-radius: 6px; background: var(--tip); box-shadow: 0 0 0 1px rgb(255 255 255 / .18); color: #fff; font-size: .87rem; pointer-events: none; }
 .tip b::first-letter { text-transform: uppercase; } .tip span { display: flex; align-items: center; gap: .45rem; } .tip i { width: .65rem; height: .65rem; border-radius: 2px; box-shadow: 0 0 0 1px rgb(255 255 255 / .5); } .tip em { margin-left: auto; padding-left: 1rem; font-style: normal; font-variant-numeric: tabular-nums; } .tip .sum { border-top: 1px solid rgb(255 255 255 / .3); margin-top: .2rem; padding-top: .25rem; }
 .firms small { display: block; font-size: .85rem; color: var(--muted); font-weight: 400; margin-left: 1.15rem; }
 .state { color: var(--good); font-weight: 600; } .state.bad { color: var(--bad); }
