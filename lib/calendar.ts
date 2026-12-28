@@ -58,8 +58,8 @@ export function monthAfter(i: number, day: number) {
   return `${Math.floor(n / 12)}-${pad((n % 12) + 1)}-${pad(day)}`;
 }
 
-const NAMES = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"];
-export const nameOfMonth = (date: string) => NAMES[Number(date.slice(5, 7)) - 1];
+export const MONTH_NAMES = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"];
+export const nameOfMonth = (date: string) => MONTH_NAMES[Number(date.slice(5, 7)) - 1];
 /** Numele lunilor, în ordinea din WINDOW. */
 export const MONTHS = WINDOW.map((m) => nameOfMonth(m));
 export const SHORT_MONTHS = MONTHS.map((m) => (m === "noiembrie" ? "nov" : m.slice(0, 3)));

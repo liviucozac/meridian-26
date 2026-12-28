@@ -1,0 +1,34 @@
+/* locul din meniu își păstrează mărimea și când maneta e prinsă sus */
+.lever { flex: none; width: 152px; height: 44px; } .side .lever { width: 120px; }
+.lever-in { position: relative; }
+.lever-in[data-stuck] { position: fixed; z-index: 20; top: 12px; right: 16px; border-radius: 8px; background: #0a2a1f; color: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / .3), 0 0 0 1px rgb(255 255 255 / .16); animation: stick .25s ease-out; }
+@keyframes stick { from { opacity: 0; transform: translateY(-14px); } }
+.lever button { display: grid; place-items: center; width: 30px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; opacity: .8; } .lever button:hover { opacity: 1; }
+.lever .lever-open { display: none; width: 44px; opacity: 1; }
+.lever-plate { display: flex; align-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+.lever-hit { padding: 20px 9px; border-radius: 6px; cursor: grab; touch-action: none; } .lever-hit:active { cursor: grabbing; }
+.lever-track { position: relative; width: 74px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgb(255 255 255 / .28) calc(var(--level, 1) * 100%), transparent 0), rgb(255 255 255 / .22); }
+.lever-track i { position: absolute; top: -8px; left: calc(var(--level, 1) * 100%); width: 12px; height: 20px; margin-left: -6px; border-radius: 3px; background: linear-gradient(90deg, transparent 5px, rgb(12 53 39 / .45) 5px 7px, transparent 7px) center / 100% 8px no-repeat, #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+.lever-hint { position: absolute; z-index: 9; top: calc(100% + 4px); right: 0; width: max-content; padding: .5rem .8rem; border-radius: 6px; background: #fff; color: #11231b; font-size: .92rem; font-weight: 600; box-shadow: 0 6px 20px rgb(0 0 0 / .3); pointer-events: none; animation: rise .3s ease-out; }
+.lever-hint::before { content: ""; position: absolute; bottom: 100%; right: 58px; border: 7px solid transparent; border-bottom-color: #fff; border-top: 0; }
+.side .lever-plate button { width: 24px; } .side .lever-hit { padding-inline: 7px; } .side .lever-track { width: 58px; } .side-row .link { white-space: nowrap; }
+/* în meniul din cont, maneta stă jos, deci indicația apare deasupra */
+.side .lever-hint { top: auto; bottom: calc(100% + 4px); } .side .lever-hint::before { bottom: auto; top: 100%; border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; }
+@media (max-width: 900px) {
+  .lever, .side .lever { width: 44px; } .lever .lever-open { display: grid; } .lever-in[data-stuck] { top: 8px; right: 10px; } .nav-end .lever { order: 2; margin-right: -10px; } .nav-end .lever-in:not([data-stuck]) :is(.lever-plate, .lever-hint) { right: 10px; } .nav-end .lever-hint::before { right: 5px; }
+  /* loc pentru manetă lângă alegerea firmei, bara care rămâne sus în cont */
+  .top { padding-right: 62px; }
+  .lever-plate { position: absolute; z-index: 9; top: calc(100% + 4px); right: 0; padding: .1rem .5rem; border-radius: 8px; background: #0a2a1f; color: #fff; box-shadow: 0 8px 26px rgb(0 0 0 / .4), 0 0 0 1px rgb(255 255 255 / .16); visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity .18s, transform .18s, visibility .18s; }
+  .lever-plate[data-open] { visibility: visible; opacity: 1; transform: none; }
+  .lever-plate button, .side .lever-plate button { width: 40px; height: 52px; } .lever-hit, .side .lever-hit { padding: 24px 12px; } .lever-track, .side .lever-track { width: min(190px, 48vw); height: 5px; } .lever-track i { top: -11px; width: 16px; height: 27px; margin-left: -8px; background-position: 0 center; background: linear-gradient(90deg, transparent 7px, rgb(12 53 39 / .45) 7px 9px, transparent 9px) center / 100% 11px no-repeat, #fff; }
+  .lever-hint::before { right: 15px; } .side .lever-hint { top: calc(100% + 4px); bottom: auto; } .side .lever-hint::before { top: auto; bottom: 100%; border: 7px solid transparent; border-bottom-color: #fff; border-top: 0; }
+}
+@media print { .lever { display: none; } }
+/* EN / RO, pe fundalurile închise. Pe ecrane mici rămâne doar limba cealaltă. */
+.langs { display: flex; flex: none; font-size: .85rem; font-weight: 600; } .langs > * { display: grid; place-items: center; min-width: 32px; height: 44px; border-radius: 6px; color: #fff; text-decoration: none; opacity: .72; } .langs [aria-current] { opacity: 1; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; } .langs a:hover { opacity: 1; }
+.side-row .langs { display: none; } .site-nav .btn { white-space: nowrap; }
+@media (max-width: 1180px) { .site-nav nav { gap: 1rem; font-size: .95rem; } }
+@media (max-width: 1060px) { .site-nav nav { display: none; } }
+@media (max-width: 900px) { .langs [aria-current], .side-top .langs { display: none; } .side-row .langs { display: flex; } .side-row { gap: .1rem; } }
+@media (max-width: 420px) { .site-nav { gap: .3rem; } .nav-end { gap: .1rem; } .site-nav .btn { padding-inline: .6rem; } .site-nav .logo, .side-top .logo { font-size: 1.3rem; gap: .4rem; } }
+@media (max-width: 350px) { .site-nav .logo, .side-top .logo { font-size: 0; } }

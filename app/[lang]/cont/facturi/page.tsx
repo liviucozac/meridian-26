@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { Money } from "@/components/portal/Money";
+import { title } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Trezorerie" };
+export const generateMetadata = title("Trezorerie");
 export default function Page() { return <Money />; }

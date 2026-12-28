@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
 import { Shell } from "@/components/portal/Shell";
+import { title } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Contul tău" };
+export const generateMetadata = title("Contul tău");
 export default function Layout({ children }: { children: React.ReactNode }) { return <Shell>{children}</Shell>; }

@@ -15,7 +15,7 @@
 
 .shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100dvh; }
 .side { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 1.8rem; padding: 1.3rem 1rem; background: var(--deep); color: #fff; }
-.side > a { text-decoration: none; padding-left: .5rem; } .side nav { display: grid; gap: .15rem; }
+.side-top { display: flex; align-items: center; justify-content: space-between; } .side-top > a { text-decoration: none; padding-left: .5rem; } .side nav { display: grid; gap: .15rem; }
 .side nav a { padding: .6rem .7rem; border-radius: 6px; text-decoration: none; } .side nav a:hover { background: rgb(255 255 255 / .1); } .side nav a[aria-current] { background: #fff; color: #0c3527; font-weight: 600; }
 .side-end { margin-top: auto; display: grid; gap: .9rem; font-size: .92rem; justify-items: start; } .side-end .btn { width: 100%; padding-inline: .5rem; }
 .content { display: flex; flex-direction: column; min-width: 0; }
@@ -52,7 +52,7 @@ time { color: var(--muted); white-space: nowrap; }
 .gauge { margin-bottom: 1.4rem; } .gauge h3 { display: flex; justify-content: space-between; align-items: baseline; } .gauge h3 span { font: 500 1.8rem var(--head); color: var(--good); } .gauge .bad { color: var(--bad); } .bar { position: relative; height: 10px; border-radius: 3px; background: var(--line); margin-bottom: 1.7rem; } .bar i { display: block; height: 100%; border-radius: 3px; background: var(--good); } .bar i.bad { background: var(--orange); } .bar b { position: absolute; top: -4px; height: 18px; border-left: 2px solid var(--ink); } .bar b span { position: absolute; top: 18px; left: -2px; font-size: .82rem; font-weight: 400; white-space: nowrap; }
 
 @media (max-width: 900px) {
-  .shell { display: block; } .side { position: static; height: auto; gap: .7rem; padding: .8rem 1rem 0; } .side > a { padding: 0; }
+  .shell { display: block; } .side { position: static; height: auto; gap: .7rem; padding: .8rem 1rem 0; } .side-top > a { padding: 0; }
   .side nav { display: flex; justify-content: space-between; overflow-x: auto; gap: 0; margin-inline: -1rem; padding: 0 1rem .6rem; } .side nav a { white-space: nowrap; padding: .55rem .32rem; font-size: .88rem; }
   .side-end { position: absolute; top: .8rem; right: 1rem; margin: 0; } .side-end p, .side-end .btn { display: none; } .side-end .link { min-height: 28px; }
   .top { padding: .6rem 1rem; } .top .picker { flex-wrap: nowrap; overflow-x: auto; } .pick { white-space: nowrap; flex: none; }

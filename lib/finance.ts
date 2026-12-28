@@ -1,6 +1,7 @@
 // Calculele. Portalul, rapoartele și asistentul folosesc aceleași funcții,
 // deci o cifră nu poate să difere de la un ecran la altul.
 import { COSTS, FIRMS, INVOICES, PAYMENTS, TODAY, addDays, calendarMonth, daysBetween, fromToday, type Firm, type FirmId } from "./data";
+import type { T, Text } from "./i18n";
 
 export const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
@@ -26,12 +27,13 @@ export const coverage = (f: Firm) => totals(f).profit / f.loanPayments;
 
 export const LIMITS = { liquidity: 1, coverage: 1.2 };
 
-export function warnings(f: Firm) {
+/** Indicatorii sub prag, scriși în limba vizitatorului. */
+export function warnings(f: Firm, t: T) {
   const list: string[] = [];
-  if (coverage(f) < LIMITS.coverage) list.push(`DSCR de ${decimal(coverage(f))}, sub pragul de ${decimal(LIMITS.coverage)}.`);
-  if (liquidity(f) < LIMITS.liquidity) list.push(`Lichiditate curentă de ${decimal(liquidity(f))}, sub pragul de ${decimal(LIMITS.liquidity)}.`);
+  if (coverage(f) < LIMITS.coverage) list.push(t("DSCR de {n}, sub pragul de {limit}.", { n: t.decimal(coverage(f)), limit: t.decimal(LIMITS.coverage) }));
+  if (liquidity(f) < LIMITS.liquidity) list.push(t("Lichiditate curentă de {n}, sub pragul de {limit}.", { n: t.decimal(liquidity(f)), limit: t.decimal(LIMITS.liquidity) }));
   const { profit } = totals(f);
-  if (profit < f.lastYear.profit * 0.7) list.push(`EBITDA în scădere an la an, de la ${money(f.lastYear.profit)} la ${money(profit)}.`);
+  if (profit < f.lastYear.profit * 0.7) list.push(t("EBITDA în scădere an la an, de la {before} la {now}.", { before: t.money(f.lastYear.profit), now: t.money(profit) }));
   return list;
 }
 
@@ -52,7 +54,7 @@ export const invoicesOf = (ids: FirmId[]) => INVOICES.filter((x) => ids.includes
 export const lateInvoices = (ids: FirmId[]) => invoicesOf(ids).filter((x) => daysLate(x.due) > 0);
 export const paymentsOf = (ids: FirmId[]) => PAYMENTS.filter((x) => ids.includes(x.firm));
 
-export type CashDay = { date: string; balance: number; events: { name: string; amount: number }[] };
+export type CashDay = { date: string; balance: number; events: { name: Text; amount: number }[] };
 export const CASH_DAYS = 40;
 
 /**
@@ -98,23 +100,4 @@ export function newLoan(f: Firm, amount: number, years: number) {
   return { rate, interest: rate * years * 12 - amount, profit, current, cover, verdict, most };
 }
 
-/* ---------- formatare ---------- */
-
-const whole = new Intl.NumberFormat("ro-RO", { maximumFractionDigits: 0 });
-const two = new Intl.NumberFormat("ro-RO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-export const decimal = (n: number) => two.format(n);
-/** Primește mii de lei: 2490 -> „2,49 mil. lei”, 145 -> „145.000 lei”. */
-export function money(thousands: number) {
-  const n = Math.round(thousands);
-  return Math.abs(n) >= 1000 ? `${two.format(n / 1000)} mil. lei` : `${whole.format(n * 1000)} lei`;
-}
-const short = new Intl.NumberFormat("ro-RO", { maximumFractionDigits: 2 });
-/** Pentru credite: rate rotunjite la sute de lei și milioane fără zerouri inutile. */
-export const loanMoney = (thousands: number) => (thousands >= 1000 ? `${short.format(thousands / 1000)} mil. lei` : `${whole.format(Math.round(thousands * 10) * 100)} lei`);
-export const lei = (thousands: number) => whole.format(Math.round(thousands * 1000));
-export const percent = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${new Intl.NumberFormat("ro-RO", { maximumFractionDigits: 1 }).format(Math.abs(n * 100))}%`;
 export const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-export function day(iso: string, year = true) {
-  return new Date(`${iso}T12:00:00`).toLocaleDateString("ro-RO", { day: "numeric", month: "long", ...(year && { year: "numeric" }) });
-}

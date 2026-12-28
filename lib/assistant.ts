@@ -1,8 +1,9 @@
 // Asistentul din demo. Nu e un model AI: recunoaște subiectul întrebării și calculează
 // răspunsul din datele firmelor la care are acces utilizatorul.
 // Într-un proiect real, aici ar fi apelul către AI, cu aceleași reguli de acces.
-import { CONSULTANTS, FIRMS, LAST, MEETINGS, MONTHS, type Firm, type FirmId, type Line, type Meeting } from "./data";
-import { CASH_DAYS, LIMITS, cashGap, cashLine, clock, costBreakdown, coverage, day, daysLate, decimal, invoicesOf, lateInvoices, liquidity, loanMoney, money, newLoan, paymentsOf, percent, sum, totals, warnings } from "./finance";
+import { CONSULTANTS, FIRMS, LAST, MEETINGS, MONTHS, MONTH_NAMES, type Firm, type FirmId, type Line, type Meeting } from "./data";
+import { CASH_DAYS, LIMITS, cashGap, cashLine, clock, costBreakdown, coverage, daysLate, invoicesOf, lateInvoices, liquidity, newLoan, paymentsOf, sum, totals, warnings } from "./finance";
+import type { T, Vars } from "./i18n";
 
 export type Source = { label: string; href: string };
 export type Answer = {
@@ -35,24 +36,50 @@ export const SUGGESTIONS = [
 const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w));
 
-const report = (f: Firm): Source => ({ label: `${f.name}, raport ${MONTHS[LAST]}`, href: `/cont/documente?doc=${f.id}-raport-${LAST + 1}` });
-const analysis = (f: Firm): Source => ({ label: `${f.name}, analiza indicatorilor`, href: `/cont/documente?doc=${f.id}-analiza` });
-const meetingLink = (m: Meeting, at?: number) => `/cont/sedinte?id=${m.id}${at === undefined ? "" : `&t=${at}`}`;
-const meetingSource = (m: Meeting): Source => ({ label: `${m.title}, ${day(m.date, false)}`, href: meetingLink(m) });
-
-function quoteFrom(m: Meeting, line: Line): Answer["quote"] {
-  return { who: line.who, text: line.text, at: clock(line.at), href: meetingLink(m, line.at), meeting: `${m.title}, ${day(m.date)}` };
+/**
+ * Întrebările în engleză. Fiecare expresie din stânga devine cuvântul din dreapta, pe care asistentul îl caută mai jos.
+ * Așa, regulile de răspuns și cele de acces sunt scrise o singură dată.
+ */
+const ENGLISH: [RegExp, string][] = [
+  [/campul|\bfarm/, "campul"], [/silo|grain|storage/, "siloz"], [/\bdrum\b|truck|fleet|transport|haul/, "camioane"], [/ioana/, "ioana"], [/matei/, "matei"],
+  [/\binvest(?!ment loan)|stock market|\bshares\b|crypto|bitcoin/, "investesc"], [/weather|\brain/, "vremea"],
+  [/receivable|debtor|\bowes?\b|overdue|unpaid|outstanding|invoice|late pay|pays? late/, "creante"],
+  [/cash.?flow|cash forecast|treasury|shortfall|run out|next month|enough (cash|money)|\d+.days?\b/, "trezorerie"],
+  [/payable|\bdue\b|to pay\b|upcoming payment|obligation/, "obligatii"],
+  [/breakdown|structure|opex|where .*(money|costs?|spend)/, "structura"], [/staff|salar|wage|payroll|personnel/, "personal"], [/fuel|diesel|energy|electric/, "combustibil"], [/\brents?\b|\bland lease/, "chirii"],
+  [/employee|headcount|how many people/, "angajat"], [/action|to.?do\b|\btasks?\b|deadline/, "actiuni in curs"],
+  [/decision|decided|resolution/, "hotarari"], [/\bloan\b|\bcredit\b|borrow|leasing|financing|afford|debt capacity/, "credit"], [/budget|next year|outlook/, "buget"],
+  [/summar|meeting|\bsaid\b|\bsay\b/, "sedinta"], [/harvest|crop|sensitivity|scenario|impact|\bif\b.*\d+%/, "recolta"], [/expensive|higher|increase|\brises?\b|goes up/, "creste"],
+  [/dscr|debt service/, "dscr"], [/threshold|worr|risk|problem|danger|warning/, "sub prag"], [/\bdebts?\b|\bbanks?\b|exposure|\bloans\b/, "expunere"],
+  [/liquid|\bcash\b|in the bank/, "lichid"], [/last year|year.(on|over).year|\byoy\b/, "an la an"],
+  [/ebitda|profit|\bearn|\bmade\b/, "ebitda"], [/revenue|sales|turnover|income/, "venituri"], [/cost|expense|\bspen[dt]/, "cheltuieli"],
+  [/compare|compan|group|position|overview|how .*doing|situation/, "grup"],
+  ...["january", "february", "march", "april", "\\b(in|for|of|during) may", "june", "july", "august", "september", "october", "november", "december"]
+    .map((name, i): [RegExp, string] => [new RegExp(`${name}\\b`), i === 4 ? "luna mai" : MONTH_NAMES[i]]),
+];
+function fromEnglish(q: string) {
+  const numbers = q.replace(/(\d),(?=\d{3})/g, "$1").replace(/(\d+)000\b/g, "$1 mii").replace(/(\d)\s*(k|thousand)\b/g, "$1 mii").replace(/(\d)\s*(m|million)\b/g, "$1 milioane")
+    .replace(/(\d+)[\s-]*years?\b/g, "$1 ani").replace(/(\d+)\s*percent/g, "$1%").replace(/minute (\d+)/g, "minutul $1").match(/minutul \d+|\d+(\.\d+)?( mii| milioane| ani|%)/g);
+  return [...ENGLISH.filter(([words]) => words.test(q)).map(([, word]) => word), ...(numbers ?? [])].join(" ");
 }
-
-const names = (fs: Firm[]) => fs.map((f) => f.name).join(fs.length === 2 ? " și " : ", ");
 
 /**
  * @param selected firmele bifate acum în portal
  * @param allowed firmele la care utilizatorul are dreptul; nimic din afara lor nu poate ajunge în răspuns
+ * @param t limba întrebării și a răspunsului
  */
-export function answer(question: string, selected: FirmId[], allowed: FirmId[]): Answer {
-  const q = plain(question);
-  const unknown = (text = "Informația nu figurează în documentele disponibile. Solicitarea poate fi preluată de un consultant."): Answer => ({ text, sources: [], unknown: true });
+export function answer(question: string, selected: FirmId[], allowed: FirmId[], t: T): Answer {
+  const q = t.lang === "en" ? fromEnglish(plain(question)) : plain(question);
+  const unknown = (text = "Informația nu figurează în documentele disponibile. Solicitarea poate fi preluată de un consultant.", vars?: Vars): Answer => ({ text: t(text, vars), sources: [], unknown: true });
+
+  const report = (f: Firm): Source => ({ label: t("{firm}, raport {month}", { firm: f.name, month: MONTHS[LAST] }), href: `/cont/documente?doc=${f.id}-raport-${LAST + 1}` });
+  const analysis = (f: Firm): Source => ({ label: t("{firm}, analiza indicatorilor", { firm: f.name }), href: `/cont/documente?doc=${f.id}-analiza` });
+  const costs = (f: Firm): Source => ({ label: t("{firm}, structura cheltuielilor", { firm: f.name }), href: `/cont/documente?doc=${f.id}-costuri` });
+  const meetingLink = (m: Meeting, at?: number) => `/cont/sedinte?id=${m.id}${at === undefined ? "" : `&t=${at}`}`;
+  const meetingSource = (m: Meeting): Source => ({ label: `${t(m.title)}, ${t.day(m.date, false)}`, href: meetingLink(m) });
+  const quoteFrom = (m: Meeting, line: Line): Answer["quote"] => ({ who: line.who, text: t(line.text), at: clock(line.at), href: meetingLink(m, line.at), meeting: `${t(m.title)}, ${t.day(m.date)}` });
+  const names = (fs: Firm[]) => fs.map((f) => f.name).join(fs.length === 2 ? ` ${t("și")} ` : ", ");
+  const heads = (...list: string[]) => list.map((x) => t(x));
 
   // Regula de acces vine înaintea oricărui alt pas.
   const mentioned = FIRMS.filter((f) => f.words.some((w) => q.includes(w)) && !(f.id === "drum" && has(q, "credit", "finantar") && allowed.includes("drum") && selected.includes("drum")));
@@ -66,7 +93,7 @@ export function answer(question: string, selected: FirmId[], allowed: FirmId[]):
 
   /* ---------- ce nu face ---------- */
   if (has(q, "investesc", "investitii", "actiuni la", "bursa", "crypto", "bitcoin")) {
-    return { text: "Asistentul nu emite recomandări de investiții. Pentru o opinie, solicitarea poate fi preluată de un consultant.", sources: [], unknown: true };
+    return unknown("Asistentul nu emite recomandări de investiții. Pentru o opinie, solicitarea poate fi preluată de un consultant.");
   }
 
   if (has(q, "vremea", "meteo", "ploua")) return unknown();
@@ -77,20 +104,20 @@ export function answer(question: string, selected: FirmId[], allowed: FirmId[]):
     const m = meetings[0];
     if (!m) return unknown("Nicio ședință înregistrată pentru societățile selectate.");
     const at = Number(minute[1]) * 60;
-    if (at > m.length) return unknown(`Ultima ședință a durat ${Math.round(m.length / 60)} de minute.`);
+    if (at > m.length) return unknown("Ultima ședință a durat {n} de minute.", { n: Math.round(m.length / 60) });
     const line = [...m.lines].reverse().find((l) => l.at < at + 60) ?? m.lines[0];
-    return { text: `Minutul ${minute[1]}, intervenția ${line.who}:`, quote: quoteFrom(m, line), sources: [meetingSource(m)] };
+    return { text: t("Minutul {n}, intervenția {who}:", { n: minute[1], who: line.who }), quote: quoteFrom(m, line), sources: [meetingSource(m)] };
   }
   /* ---------- facturi, plăți, bani în cont ---------- */
-  const moneyPage: Source = { label: "Trezorerie, creanțe și obligații", href: "/cont/facturi" };
+  const moneyPage: Source = { label: t("Trezorerie, creanțe și obligații"), href: "/cont/facturi" };
   const nameOf = (id: FirmId) => FIRMS.find((f) => f.id === id)!.name;
   if (has(q, "creant", "debitor", "datoreaza", "neplatit", "restant", "intarzi", "de incasat", "facturi", "rau platnic", "rau-platnic")) {
     const list = invoicesOf(ids);
     const late = lateInvoices(ids);
     const total = sum(list.map((x) => x.amount));
     return {
-      text: `Creanțe totale de ${money(total)}. ${late.length ? `Restante: ${money(sum(late.map((x) => x.amount)))}. Restanța maximă: ${[...late].sort((x, y) => daysLate(y.due) - daysLate(x.due))[0].client}.` : "Nu există creanțe restante."}`,
-      table: late.length ? { head: ["Debitor", "Societate", "Sold", "Zile restanță"], rows: late.map((x) => [x.client, nameOf(x.firm), money(x.amount), String(daysLate(x.due))]) } : undefined,
+      text: `${t("Creanțe totale de {amount}.", { amount: t.money(total) })} ${late.length ? t("Restante: {amount}. Restanța maximă: {client}.", { amount: t.money(sum(late.map((x) => x.amount))), client: [...late].sort((x, y) => daysLate(y.due) - daysLate(x.due))[0].client }) : t("Nu există creanțe restante.")}`,
+      table: late.length ? { head: heads("Debitor", "Societate", "Sold", "Zile restanță"), rows: late.map((x) => [x.client, nameOf(x.firm), t.money(x.amount), String(daysLate(x.due))]) } : undefined,
       sources: [moneyPage],
     };
   }
@@ -98,17 +125,17 @@ export function answer(question: string, selected: FirmId[], allowed: FirmId[]):
     const gaps = firms.map((f) => ({ f, gap: cashGap(f.id), saved: !cashGap(f.id, true) })).filter((x) => x.gap);
     return {
       text: gaps.length
-        ? gaps.map(({ f, gap, saved }) => `${f.name}: deficit de numerar estimat din ${day(gap!.date, false)}. ${saved ? "Încasarea creanțelor restante îl elimină integral." : ""}`).join(" ")
-        : `Fără deficit de numerar în următoarele ${CASH_DAYS} de zile${one ? `, ${firms[0].name}` : ""}.`,
-      table: { head: ["Societate", "Sold curent", `Sold la ${CASH_DAYS} de zile`], rows: firms.map((f) => [f.name, money(f.cash), money(cashLine([f.id]).at(-1)!.balance)]) },
+        ? gaps.map(({ f, gap, saved }) => `${t("{firm}: deficit de numerar estimat din {day}.", { firm: f.name, day: t.day(gap!.date, false) })} ${saved ? t("Încasarea creanțelor restante îl elimină integral.") : ""}`).join(" ")
+        : `${t("Fără deficit de numerar în următoarele {n} de zile", { n: CASH_DAYS })}${one ? `, ${firms[0].name}` : ""}.`,
+      table: { head: [...heads("Societate", "Sold curent"), t("Sold la {n} de zile", { n: CASH_DAYS })], rows: firms.map((f) => [f.name, t.money(f.cash), t.money(cashLine([f.id]).at(-1)!.balance)]) },
       sources: [moneyPage], estimate: true,
     };
   }
   if (has(q, "obligati", "de platit", "scaden", "ce platesc", "plati")) {
     const list = paymentsOf(ids).sort((x, y) => x.due.localeCompare(y.due));
     return {
-      text: `Obligații scadente în următoarele ${CASH_DAYS} de zile: ${money(sum(list.map((x) => x.amount)))}.`,
-      table: { head: ["Obligație", "Societate", "Scadență", "Valoare"], rows: list.slice(0, 6).map((x) => [x.name, nameOf(x.firm), day(x.due, false), money(x.amount)]) },
+      text: t("Obligații scadente în următoarele {n} de zile: {amount}.", { n: CASH_DAYS, amount: t.money(sum(list.map((x) => x.amount))) }),
+      table: { head: heads("Obligație", "Societate", "Scadență", "Valoare"), rows: list.slice(0, 6).map((x) => [t(x.name), nameOf(x.firm), t.day(x.due, false), t.money(x.amount)]) },
       sources: [moneyPage],
     };
   }
@@ -117,21 +144,21 @@ export function answer(question: string, selected: FirmId[], allowed: FirmId[]):
     const wanted = has(q, "salari", "personal") ? "Cheltuieli de personal" : has(q, "motorin", "energie", "combustibil") ? "Combustibil și energie" : has(q, "arend", "chiri") ? "Arendă și chirii" : parts[0].name;
     const p = parts.find((x) => x.name === wanted)!;
     return {
-      text: `${p === parts[0] ? "Ponderea cea mai mare: " : ""}${p === parts[0] ? wanted.toLowerCase() : wanted}, ${money(p.amount)} în ultimele 12 luni, ${Math.round(p.share * 100)}% din cheltuielile operaționale.`,
-      table: { head: ["Categorie", "Valoare", "Pondere"], rows: parts.map((x) => [x.name, money(x.amount), `${Math.round(x.share * 100)}%`]) },
-      sources: firms.map((f) => ({ label: `${f.name}, structura cheltuielilor`, href: `/cont/documente?doc=${f.id}-costuri` })),
+      text: t(p === parts[0] ? "Ponderea cea mai mare: {name}, {amount} în ultimele 12 luni, {n}% din cheltuielile operaționale." : "{name}, {amount} în ultimele 12 luni, {n}% din cheltuielile operaționale.", { name: p === parts[0] ? t(wanted).toLowerCase() : t(wanted), amount: t.money(p.amount), n: Math.round(p.share * 100) }),
+      table: { head: heads("Categorie", "Valoare", "Pondere"), rows: parts.map((x) => [t(x.name), t.money(x.amount), `${Math.round(x.share * 100)}%`]) },
+      sources: firms.map(costs),
     };
   }
   if (has(q, "angajat", "cati oameni")) {
-    return { text: `Număr de angajați${one ? `, ${firms[0].name}` : ", la nivel de grup"}: ${sum(firms.map((f) => f.employees))}.`, table: { head: ["Societate", "Angajați"], rows: firms.map((f) => [f.name, String(f.employees)]) }, sources: firms.map((f) => ({ label: `${f.name}, structura cheltuielilor`, href: `/cont/documente?doc=${f.id}-costuri` })) };
+    return { text: t("Număr de angajați, {where}: {n}.", { where: one ? firms[0].name : "la nivel de grup", n: sum(firms.map((f) => f.employees)) }), table: { head: heads("Societate", "Angajați"), rows: firms.map((f) => [f.name, String(f.employees)]) }, sources: firms.map(costs) };
   }
 
   if (has(q, "actiuni in curs", "de facut", "sarcin", "termen", "task")) {
     const tasks = meetings.flatMap((m) => m.tasks.map((x) => ({ ...x, m }))).filter((x) => ids.includes(x.firm));
-    if (!tasks.length) return { text: "Nicio acțiune în curs pentru societățile selectate.", sources: [] };
+    if (!tasks.length) return { text: t("Nicio acțiune în curs pentru societățile selectate."), sources: [] };
     return {
-      text: `Acțiuni în curs: ${tasks.length}`,
-      list: tasks.sort((a, b) => a.due.localeCompare(b.due)).map((x) => `${x.text}, termen ${day(x.due, false)}`),
+      text: t("Acțiuni în curs: {n}", { n: tasks.length }),
+      list: tasks.sort((a, b) => a.due.localeCompare(b.due)).map((x) => t("{task}, termen {day}", { task: x.text, day: t.day(x.due, false) })),
       sources: [...new Set(tasks.map((x) => x.m))].map(meetingSource),
     };
   }
@@ -140,37 +167,37 @@ export function answer(question: string, selected: FirmId[], allowed: FirmId[]):
   if (asked && has(q, "credit", "imprumut", "permit", "leasing", "rata", "indatorare", "finantar")) {
     const amount = Number(asked[1].replace(",", ".")) * (asked[2].startsWith("mil") ? 1000 : 1);
     const years = Math.min(15, Math.max(1, Number(q.match(/(\d+)\s*(?:de )?ani/)?.[1] ?? 5)));
-    const words = { da: "Sustenabil", limita: "Sub prag", nu: "Nesustenabil" };
+    const words = { da: t("Sustenabil"), limita: t("Sub prag"), nu: t("Nesustenabil") };
     const list = firms.map((f) => ({ f, loan: newLoan(f, amount, years) }));
     const good = list.filter((x) => x.loan.verdict === "da").map((x) => x.f);
     return {
-      text: `Principal de ${loanMoney(amount)}, maturitate de ${years} ${years === 1 ? "an" : "ani"}: anuitate lunară de ${loanMoney(list[0].loan.rate)}. ${good.length ? `Finanțare sustenabilă pentru ${names(good)}.` : "Finanțarea nu este sustenabilă la nivelul actual al EBITDA."}`,
-      table: { head: ["Societate", "Evaluare", "DSCR post-finanțare"], rows: list.map(({ f, loan }) => [f.name, words[loan.verdict], decimal(loan.cover)]) },
-      sources: [{ label: "Simulator de finanțare", href: "/cont/facturi#credit" }, ...firms.map(analysis)], estimate: true,
+      text: `${t("Principal de {amount}, maturitate de {term}: anuitate lunară de {rate}.", { amount: t.loanMoney(amount), term: t(years === 1 ? "{n} an" : "{n} ani", { n: years }), rate: t.loanMoney(list[0].loan.rate) })} ${good.length ? t("Finanțare sustenabilă pentru {firms}.", { firms: names(good) }) : t("Finanțarea nu este sustenabilă la nivelul actual al EBITDA.")}`,
+      table: { head: heads("Societate", "Evaluare", "DSCR post-finanțare"), rows: list.map(({ f, loan }) => [f.name, words[loan.verdict], t.decimal(loan.cover)]) },
+      sources: [{ label: t("Simulator de finanțare"), href: "/cont/facturi#credit" }, ...firms.map(analysis)], estimate: true,
     };
   }
   if (has(q, "decis", "hotarat", "hotarar") && !has(q, "credit", "imprumut", "leasing", "finantar")) {
     const m = meetings[0];
     if (!m) return unknown("Nicio ședință înregistrată pentru societățile selectate.");
-    return { text: `${m.title}, hotărâri adoptate:`, list: m.decisions, sources: [meetingSource(m)] };
+    return { text: t("{meeting}, hotărâri adoptate:", { meeting: t(m.title) }), list: heads(...m.decisions), sources: [meetingSource(m)] };
   }
   if (has(q, "credit", "imprumut", "leasing", "finantar") && !has(q, "credite")) {
     const m = meetings.find((x) => x.lines.some((l) => l.topic === "credit"));
     if (!m) return unknown("Nicio hotărâre privind finanțarea în ședințele accesibile.");
     const line = m.lines.find((l) => l.topic === "credit")!;
-    return { text: m.decisions[0], quote: quoteFrom(m, line), sources: [meetingSource(m)] };
+    return { text: t(m.decisions[0]), quote: quoteFrom(m, line), sources: [meetingSource(m)] };
   }
   if (has(q, "prognoz", "anul viitor", "buget")) {
     const m = meetings.find((x) => x.lines.some((l) => l.topic === "prognoza"));
     if (!m) return unknown("Nicio previziune bugetară pentru societățile selectate.");
-    return { text: "Ipoteze bugetare, conform ultimei ședințe:", quote: quoteFrom(m, m.lines.find((l) => l.topic === "prognoza")!), sources: [meetingSource(m)], estimate: true };
+    return { text: t("Ipoteze bugetare, conform ultimei ședințe:"), quote: quoteFrom(m, m.lines.find((l) => l.topic === "prognoza")!), sources: [meetingSource(m)], estimate: true };
   }
   if (has(q, "rezum", "sedint", "ce a spus", "ce a zis", "ce s-a spus")) {
     const who = Object.values(CONSULTANTS).find((c) => q.includes(plain(c.split(" ")[0])));
     const m = meetings.find((x) => !who || x.lines.some((l) => l.who === who));
     if (!m) return unknown("Nicio ședință înregistrată pentru societățile selectate.");
-    if (who) return { text: `Intervenția principală, ${who}:`, quote: quoteFrom(m, m.lines.filter((l) => l.who === who).sort((a, b) => Number(!!b.topic) - Number(!!a.topic))[0]), sources: [meetingSource(m)] };
-    return { text: m.summary, list: m.decisions, sources: [meetingSource(m)] };
+    if (who) return { text: t("Intervenția principală, {who}:", { who }), quote: quoteFrom(m, m.lines.filter((l) => l.who === who).sort((a, b) => Number(!!b.topic) - Number(!!a.topic))[0]), sources: [meetingSource(m)] };
+    return { text: t(m.summary), list: heads(...m.decisions), sources: [meetingSource(m)] };
   }
 
   /* ---------- scenarii ---------- */
@@ -183,10 +210,10 @@ export function answer(question: string, selected: FirmId[], allowed: FirmId[]):
     const change = now.revenue * f.harvestShare! * (size / 100) * (up ? 1 : -1);
     const next = now.profit + change;
     return {
-      text: `La o ${up ? "creștere" : "scădere"} a prețului de ${size}%, EBITDA ${f.name} ar ${up ? "crește" : "scădea"} de la ${money(now.profit)} la ${money(next)}. DSCR rezultat: ${decimal(next / f.loanPayments)}, ${next / f.loanPayments < LIMITS.coverage ? "sub prag" : "peste prag"}.`,
+      text: `${t(up ? "La o creștere a prețului de {n}%, EBITDA {firm} ar crește de la {now} la {next}." : "La o scădere a prețului de {n}%, EBITDA {firm} ar scădea de la {now} la {next}.", { n: size, firm: f.name, now: t.money(now.profit), next: t.money(next) })} ${t(next / f.loanPayments < LIMITS.coverage ? "DSCR rezultat: {n}, sub prag." : "DSCR rezultat: {n}, peste prag.", { n: t.decimal(next / f.loanPayments) })}`,
       table: {
-        head: ["", "Actual", "Scenariu"],
-        rows: [["Venituri", money(now.revenue), money(now.revenue + change)], ["Cheltuieli", money(now.costs), money(now.costs)], ["EBITDA", money(now.profit), money(next)]],
+        head: heads("", "Actual", "Scenariu"),
+        rows: [[t("Venituri"), t.money(now.revenue), t.money(now.revenue + change)], [t("Cheltuieli"), t.money(now.costs), t.money(now.costs)], ["EBITDA", t.money(now.profit), t.money(next)]],
       },
       sources: [report(f)], estimate: true,
     };
@@ -195,36 +222,36 @@ export function answer(question: string, selected: FirmId[], allowed: FirmId[]):
   /* ---------- cifre ---------- */
   if (has(q, "dscr", "acoper", " rate")) {
     return {
-      text: "DSCR: EBITDA raportată la serviciul datoriei. Prag bancar uzual: 1,20.",
-      table: { head: ["Societate", "EBITDA, 12 luni", "Serviciul datoriei", "DSCR"], rows: firms.map((f) => [f.name, money(totals(f).profit), money(f.loanPayments), decimal(coverage(f))]) },
+      text: t("DSCR: EBITDA raportată la serviciul datoriei. Prag bancar uzual: {limit}.", { limit: t.decimal(LIMITS.coverage) }),
+      table: { head: heads("Societate", "EBITDA, 12 luni", "Serviciul datoriei", "DSCR"), rows: firms.map((f) => [f.name, t.money(totals(f).profit), t.money(f.loanPayments), t.decimal(coverage(f))]) },
       sources: firms.map(analysis),
     };
   }
   if (has(q, "sub prag", "ingrijor", "risc", "problem", "atent", "pericol")) {
-    const bad = firms.filter((f) => warnings(f).length);
-    if (!bad.length) return { text: `${names(firms)}: toți indicatorii se încadrează în parametri.`, sources: firms.map(analysis) };
-    return { text: `${names(bad)}: indicatori sub prag. ${firms.length > bad.length ? "Celelalte societăți se încadrează în parametri." : ""}`.trim(), list: bad.flatMap(warnings), sources: bad.map(analysis) };
+    const bad = firms.filter((f) => warnings(f, t).length);
+    if (!bad.length) return { text: t("{firms}: toți indicatorii se încadrează în parametri.", { firms: names(firms) }), sources: firms.map(analysis) };
+    return { text: `${t("{firm}: indicatori sub prag.", { firm: names(bad) })} ${firms.length > bad.length ? t("Celelalte societăți se încadrează în parametri.") : ""}`.trim(), list: bad.flatMap((f) => warnings(f, t)), sources: bad.map(analysis) };
   }
   if (has(q, "datori", "indatorat", "banca", "banci", "expuner", "credite")) {
     const total = sum(firms.map((f) => f.loans));
     return {
-      text: one ? `${firms[0].name}: datorie financiară de ${money(total)}.` : `Expunere totală de ${money(total)}. Ponderea cea mai mare: ${[...firms].sort((a, b) => b.loans - a.loans)[0].name}.`,
-      table: { head: ["Societate", "Sold credite", "Serviciul datoriei"], rows: firms.map((f) => [f.name, money(f.loans), money(f.loanPayments)]), total: one ? undefined : ["Total", money(total), money(sum(firms.map((f) => f.loanPayments)))] },
+      text: one ? t("{firm}: datorie financiară de {amount}.", { firm: firms[0].name, amount: t.money(total) }) : t("Expunere totală de {amount}. Ponderea cea mai mare: {firm}.", { amount: t.money(total), firm: [...firms].sort((a, b) => b.loans - a.loans)[0].name }),
+      table: { head: heads("Societate", "Sold credite", "Serviciul datoriei"), rows: firms.map((f) => [f.name, t.money(f.loans), t.money(f.loanPayments)]), total: one ? undefined : [t("Total"), t.money(total), t.money(sum(firms.map((f) => f.loanPayments)))] },
       sources: firms.map(analysis),
     };
   }
   if (has(q, "lichid", "disponibil", "numerar", "cash", "bani in cont", "bani am")) {
     const weak = firms.filter((f) => liquidity(f) < LIMITS.liquidity);
     return {
-      text: `Disponibilități de ${money(sum(firms.map((f) => f.cash)))}. ${weak.length ? `${names(weak)}: lichiditate curentă sub 1,00.` : "Lichiditate curentă în parametri."}`,
-      table: { head: ["Societate", "Disponibilități", "Lichiditate curentă"], rows: firms.map((f) => [f.name, money(f.cash), decimal(liquidity(f))]) },
+      text: `${t("Disponibilități de {amount}.", { amount: t.money(sum(firms.map((f) => f.cash))) })} ${weak.length ? t("{firms}: lichiditate curentă sub {limit}.", { firms: names(weak), limit: t.decimal(LIMITS.liquidity) }) : t("Lichiditate curentă în parametri.")}`,
+      table: { head: heads("Societate", "Disponibilități", "Lichiditate curentă"), rows: firms.map((f) => [f.name, t.money(f.cash), t.decimal(liquidity(f))]) },
       sources: firms.map(analysis),
     };
   }
   if (has(q, "an trecut", "anul trecut", "an la an", "evolu")) {
     return {
-      text: `Evoluție an la an, ultimele 12 luni:`,
-      table: { head: ["Societate", "Venituri", "EBITDA curentă", "EBITDA anterioară"], rows: firms.map((f) => [f.name, percent(totals(f).revenue / f.lastYear.revenue - 1), money(totals(f).profit), money(f.lastYear.profit)]) },
+      text: t("Evoluție an la an, ultimele 12 luni:"),
+      table: { head: heads("Societate", "Venituri", "EBITDA curentă", "EBITDA anterioară"), rows: firms.map((f) => [f.name, t.percent(totals(f).revenue / f.lastYear.revenue - 1), t.money(totals(f).profit), t.money(f.lastYear.profit)]) },
       sources: firms.map(report),
     };
   }
@@ -232,26 +259,26 @@ export function answer(question: string, selected: FirmId[], allowed: FirmId[]):
   if (has(q, "ebitda", "profit", "am castigat", "castigul", "castigam", "venit", "vanzari", "cifra de afaceri", "cheltui", "cost") || month >= 0) {
     const pick = (f: Firm) => (month >= 0 ? { revenue: f.revenue[month], costs: f.costs[month], profit: f.revenue[month] - f.costs[month] } : totals(f));
     const total = firms.map(pick).reduce((a, b) => ({ revenue: a.revenue + b.revenue, costs: a.costs + b.costs, profit: a.profit + b.profit }));
-    const when = month >= 0 ? `în ${MONTHS[month]}` : "în ultimele 12 luni";
-    const what = has(q, "venit", "vanzari", "cifra de afaceri") ? `Venituri operaționale de ${money(total.revenue)}` : has(q, "cheltui", "cost") ? `Cheltuieli operaționale de ${money(total.costs)}` : `EBITDA ${total.profit < 0 ? "negativă " : ""}de ${money(Math.abs(total.profit))}`;
+    const when = month >= 0 ? t("în {month}", { month: MONTHS[month] }) : t("în ultimele 12 luni");
+    const what = has(q, "venit", "vanzari", "cifra de afaceri") ? t("Venituri operaționale de {amount}", { amount: t.money(total.revenue) }) : has(q, "cheltui", "cost") ? t("Cheltuieli operaționale de {amount}", { amount: t.money(total.costs) }) : t(total.profit < 0 ? "EBITDA negativă de {amount}" : "EBITDA de {amount}", { amount: t.money(Math.abs(total.profit)) });
     return {
-      text: `${what} ${when}${one ? `, ${firms[0].name}` : ", agregat"}.`,
+      text: `${what} ${when}, ${one ? firms[0].name : t("agregat")}.`,
       table: {
-        head: ["Societate", "Venituri", "Cheltuieli", "EBITDA"],
-        rows: firms.map((f) => { const p = pick(f); return [f.name, money(p.revenue), money(p.costs), money(p.profit)]; }),
-        total: one ? undefined : ["Total", money(total.revenue), money(total.costs), money(total.profit)],
+        head: heads("Societate", "Venituri", "Cheltuieli", "EBITDA"),
+        rows: firms.map((f) => { const p = pick(f); return [f.name, t.money(p.revenue), t.money(p.costs), t.money(p.profit)]; }),
+        total: one ? undefined : [t("Total"), t.money(total.revenue), t.money(total.costs), t.money(total.profit)],
       },
       sources: firms.map(report),
     };
   }
   if (has(q, "cum sta", "compar", "firme", "situati", "sintez", "grup") || visible.length) {
     const best = [...firms].sort((a, b) => coverage(b) - coverage(a));
-    const weak = firms.filter((f) => warnings(f).length);
+    const weak = firms.filter((f) => warnings(f, t).length);
     return {
       text: one
-        ? `${firms[0].name}: EBITDA de ${money(totals(firms[0]).profit)} în ultimele 12 luni. ${weak.length ? warnings(firms[0])[0] : "Toți indicatorii se încadrează în parametri."}`
-        : `Cea mai solidă poziție: ${best[0].name}. ${weak.length ? `${names(weak)}: indicatori sub prag.` : "Toate societățile se încadrează în parametri."}`,
-      table: { head: ["Societate", "Venituri", "EBITDA", "Lichiditate curentă", "DSCR"], rows: firms.map((f) => [f.name, money(totals(f).revenue), money(totals(f).profit), decimal(liquidity(f)), decimal(coverage(f))]) },
+        ? `${t("{firm}: EBITDA de {amount} în ultimele 12 luni.", { firm: firms[0].name, amount: t.money(totals(firms[0]).profit) })} ${weak.length ? warnings(firms[0], t)[0] : t("Toți indicatorii se încadrează în parametri.")}`
+        : `${t("Cea mai solidă poziție: {firm}.", { firm: best[0].name })} ${weak.length ? t("{firm}: indicatori sub prag.", { firm: names(weak) }) : t("Toate societățile se încadrează în parametri.")}`,
+      table: { head: heads("Societate", "Venituri", "EBITDA", "Lichiditate curentă", "DSCR"), rows: firms.map((f) => [f.name, t.money(totals(f).revenue), t.money(totals(f).profit), t.decimal(liquidity(f)), t.decimal(coverage(f))]) },
       sources: firms.map(analysis),
     };
   }

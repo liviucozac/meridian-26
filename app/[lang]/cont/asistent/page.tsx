@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Chat } from "@/components/portal/Chat";
+import { title } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Asistent" };
+export const generateMetadata = title("Asistent");
 export default function Page() { return <Suspense><Chat /></Suspense>; }

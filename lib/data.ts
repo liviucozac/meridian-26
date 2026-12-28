@@ -1,5 +1,6 @@
 // Toate datele din demo. Firmele, oamenii și cifrele sunt inventate.
 // Sumele sunt în mii de lei. Datele calendaristice se socotesc față de azi, în lib/calendar.ts.
+import type { Text } from "./i18n";
 import { LAST, MONTHS, WINDOW, YEAR, YEARS, calendarMonth, fromToday, monthAfter, nameOfMonth, nextDay, toWindow, addDays, workday } from "./calendar";
 
 export type FirmId = "campul" | "silozuri" | "drum";
@@ -32,8 +33,6 @@ export type Firm = {
 };
 
 export const COSTS = ["Cheltuieli de personal", "Combustibil și energie", "Materii prime și materiale", "Mentenanță", "Arendă și chirii", "Asigurări și alte cheltuieli"];
-
-
 
 export const FIRMS: Firm[] = [
   {
@@ -89,13 +88,13 @@ export const INVOICES: Invoice[] = [
   { firm: "drum", client: "Băuturi Izvor Repede", amount: 65, due: fromToday(45) },
 ];
 
-export type Payment = { firm: FirmId; name: string; amount: number; due: string };
+export type Payment = { firm: FirmId; name: Text; amount: number; due: string };
 // Plățile cu zi fixă: ratele pe 5, salariile pe 8, TVA pe 25.
 const RATES = nextDay(5);
 const WAGES = nextDay(8);
 const VAT = nextDay(25);
-const wages = `Salarii, ${nameOfMonth(addDays(WAGES, -15))}`;
-const fuel = (days: number) => `Combustibil, ${nameOfMonth(fromToday(days - 10))}`;
+const wages: Text = ["Salarii, {month}", { month: nameOfMonth(addDays(WAGES, -15)) }];
+const fuel = (days: number, text = "Combustibil, {month}"): Text => [text, { month: nameOfMonth(fromToday(days - 10)) }];
 export const PAYMENTS: Payment[] = [
   { firm: "drum", name: fuel(7), amount: 165, due: fromToday(7) },
   { firm: "campul", name: "Arendă, tranșa a doua", amount: 260, due: fromToday(8) },
@@ -113,7 +112,7 @@ export const PAYMENTS: Payment[] = [
   { firm: "silozuri", name: "TVA", amount: 41, due: VAT },
   { firm: "drum", name: "TVA", amount: 62, due: VAT },
   { firm: "campul", name: "Îngrășăminte", amount: 310, due: fromToday(36) },
-  { firm: "drum", name: `${fuel(37)}, factura a doua`, amount: 150, due: fromToday(37) },
+  { firm: "drum", name: fuel(37, "Combustibil, {month}, factura a doua"), amount: 150, due: fromToday(37) },
 ];
 
 /* ---------- oameni ---------- */
@@ -129,27 +128,27 @@ export const USERS: User[] = [
 
 export type DocKind = "raport" | "trimestru" | "indicatori" | "costuri" | "date" | "facturi" | "credite" | "buget" | "contract";
 /** month: poziția din WINDOW la care se referă documentul */
-export type Doc = { id: string; name: string; category: string; firm: FirmId; date: string; kind: DocKind; month: number; format: "PDF" | "Excel" };
+export type Doc = { id: string; name: Text; category: string; firm: FirmId; date: string; kind: DocKind; month: number; format: "PDF" | "Excel" };
 
 export const CATEGORIES = ["Rapoarte de management", "Analize", "Date financiare", "Finanțare", "Contracte"];
 /** Bugetul se face din noiembrie pentru anul care vine. */
 export const PLAN_YEAR = Number(fromToday(60).slice(0, 4));
 
-const doc = (firm: FirmId, id: string, name: string, category: string, date: string, kind: DocKind, format: Doc["format"] = "PDF", month = LAST): Doc =>
+const doc = (firm: FirmId, id: string, name: Text, category: string, date: string, kind: DocKind, format: Doc["format"] = "PDF", month = LAST): Doc =>
   ({ id: `${firm}-${id}`, name, category, firm, date, kind, month, format });
 
 // Un trimestru se poate analiza dacă toate cele trei luni sunt încheiate, iar analiza apare pe 18.
 const quarters = WINDOW.flatMap((_, i) => {
   const date = workday(monthAfter(i, 18));
-  return i >= 2 && calendarMonth(i) % 3 === 2 && date <= fromToday(0) ? [{ i, date, name: `Analiza trimestrului ${(calendarMonth(i) + 1) / 3}, ${YEARS[i]}` }] : [];
+  return i >= 2 && calendarMonth(i) % 3 === 2 && date <= fromToday(0) ? [{ i, date, name: ["Analiza trimestrului {n}, {year}", { n: (calendarMonth(i) + 1) / 3, year: YEARS[i] }] as Text }] : [];
 });
 
 export const DOCS: Doc[] = FIRMS.flatMap(({ id }): Doc[] => [
-  ...WINDOW.map((_, i) => doc(id, `raport-${i + 1}`, `Raport de management, ${MONTHS[i]} ${YEARS[i]}`, "Rapoarte de management", workday(monthAfter(i, 10)), "raport", "PDF", i)),
+  ...WINDOW.map((_, i) => doc(id, `raport-${i + 1}`, ["Raport de management, {month} {year}", { month: MONTHS[i], year: YEARS[i] }], "Rapoarte de management", workday(monthAfter(i, 10)), "raport", "PDF", i)),
   ...quarters.map((q) => doc(id, `trimestru-${q.i + 1}`, q.name, "Analize", q.date, "trimestru", "PDF", q.i)),
   doc(id, "analiza", "Analiza indicatorilor financiari", "Analize", workday(monthAfter(LAST, 10)), "indicatori"),
   doc(id, "costuri", "Structura cheltuielilor", "Analize", workday(fromToday(-7)), "costuri"),
-  doc(id, "buget", `Buget ${PLAN_YEAR}, versiunea 1`, "Analize", workday(fromToday(-5)), "buget"),
+  doc(id, "buget", ["Buget {year}, versiunea 1", { year: PLAN_YEAR }], "Analize", workday(fromToday(-5)), "buget"),
   doc(id, "date", "Venituri, cheltuieli și EBITDA, 12 luni", "Date financiare", workday(monthAfter(LAST, 9)), "date", "Excel"),
   doc(id, "facturi", "Balanța creanțelor", "Date financiare", fromToday(0), "facturi", "Excel"),
   doc(id, "credite", "Situația datoriei financiare", "Finanțare", workday(fromToday(-10)), "credite"),

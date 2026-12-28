@@ -16,9 +16,13 @@
   --good: #74d3a1; --good-bg: #17382a; --bad: #ffa273; --bad-bg: #3a2412;
   --campul: #2f9e6e; --silozuri: #d9762b; --drum: #5a8fdc;
 }
-/* Documentele rămân foi albe, ca la tipar. */
-:root[data-theme="dark"] .paper {
-  color-scheme: light; --paper: #fff; --ink: #11231b; --muted: #52655b; --line: #d5dfd9; --brand: #14654a; --good: #1d6b45; --bad: #a83e0c;
+/* Contururile de focus: portocaliu pe card, mai deschis pe zonele verzi închise. */
+:root { --band: #14654a; --focus-card: #dd7a24; --focus: var(--focus-card); } :root[data-theme="dark"] { --band: #114a37; }
+.hero, .side, .login, .band, .closing { --focus: #f3a95c; } .sheet, .panel, .login-card, .two-accounts article { --focus: var(--focus-card); }
+/* Documentele rămân foi albe, ca la tipar, oricât de jos e lumina. */
+.paper {
+  color-scheme: light; --paper: #fff; --bg: #f0f4f1; --field: #fff; --ink: #11231b; --muted: #52655b; --line: #d5dfd9; --edge: #9fb3a8; --brand: #14654a; --accent: #14654a; --active: #e1f1e9;
+  --good: #1d6b45; --good-bg: #dff0e7; --bad: #a83e0c; --bad-bg: #fdeee5; --orange: #dd7a24; --campul: #1b7a4e; --silozuri: #dd7a24; --drum: #4577c4;
   background: #fff; color: #11231b;
 }
 * { box-sizing: border-box; margin: 0; }
@@ -30,7 +34,7 @@ a { color: inherit; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 ul, ol { padding: 0; list-style: none; }
-:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .wrap { width: min(1180px, 100% - 2.5rem); margin-inline: auto; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .lead { font-size: 1.12rem; max-width: 60ch; text-wrap: pretty; }

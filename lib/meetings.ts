@@ -1,13 +1,14 @@
 // Ședințele din demo. Cele legate de sezon rămân în luna lor, cele recente se mută odată cu ziua de azi.
 import { LAST, MONTHS, addDays, fromToday, lastTime, monthAfter, workday } from "./calendar";
 import type { FirmId } from "./data";
+import type { Text } from "./i18n";
 
 export const CONSULTANTS = { ioana: "Ioana Văleanu", matei: "Matei Dobrin" };
 
-export type Line = { at: number; who: string; text: string; topic?: "credit" | "prognoza" };
+export type Line = { at: number; who: string; text: Text; topic?: "credit" | "prognoza" };
 export type Task = { text: string; due: string; firm: FirmId };
 export type Meeting = {
-  id: string; title: string; date: string; firms: FirmId[]; length: number;
+  id: string; title: Text; date: string; firms: FirmId[]; length: number;
   summary: string; decisions: string[]; tasks: Task[]; lines: Line[];
 };
 
@@ -21,7 +22,7 @@ const RECENT = addDays(MONTHLY, -29);
 
 export const MEETINGS: Meeting[] = ([
   {
-    id: "lunara", title: `Ședința de analiză, ${MONTHS[LAST]}`, date: MONTHLY, firms: ["campul", "silozuri", "drum"], length: t(24, 30),
+    id: "lunara", title: ["Ședința de analiză, {month}", { month: MONTHS[LAST] }], date: MONTHLY, firms: ["campul", "silozuri", "drum"], length: t(24, 30),
     summary: "Câmpul Nou și Trei Silozuri se încadrează în parametri. DSCR-ul Drum Drept este sub prag, motiv pentru care finanțarea camioanelor se amână.",
     decisions: ["Contractarea finanțării pentru camioane se amână până la primirea celei de-a doua oferte.", "Drum Drept renegociază termenele de încasare cu primii cinci debitori."],
     tasks: [
@@ -30,7 +31,7 @@ export const MEETINGS: Meeting[] = ([
       { text: "Confirmarea prețului în contractele forward la porumb", due: fromToday(30), firm: "campul" },
     ],
     lines: [
-      { at: t(0, 10), who: ioana, text: `Bună ziua, Andrei. Pe ordinea de zi: rezultatele lunii ${MONTHS[LAST]}, finanțarea camioanelor și previziunea de trezorerie.` },
+      { at: t(0, 10), who: ioana, text: ["Bună ziua, Andrei. Pe ordinea de zi: rezultatele lunii {month}, finanțarea camioanelor și previziunea de trezorerie.", { month: MONTHS[LAST] }] },
       { at: t(2, 5), who: matei, text: "Câmpul Nou înregistrează creștere an la an, atât la venituri, cât și la EBITDA. Marja se menține." },
       { at: t(5, 0), who: ioana, text: "La Drum Drept, riscul este de lichiditate. Disponibilități de 180 de mii, la datorii curente de peste un milion." },
       { at: t(7, 40), who: "Andrei Marin", text: "Clienții mari plătesc la 90 de zile, iar combustibilul se achită la livrare." },

@@ -1,10 +1,14 @@
-import { AUTHOR, CONCEPT_NOTE, WHATSAPP } from "@/lib/concept";
+"use client";
+
+import { useT } from "@/components/Lang";
+import { AUTHOR, CONCEPT_NOTE, whatsapp } from "@/lib/concept";
 
 export function ConceptNote() {
+  const t = useT();
   return (
     <footer className="concept">
-      <p>{CONCEPT_NOTE}</p>
-      <p>Făcut de {AUTHOR}. <a href={WHATSAPP} target="_blank" rel="noreferrer">Vreau și eu așa ceva</a></p>
+      <p>{t(CONCEPT_NOTE)}</p>
+      <p>{t("Făcut de {author}.", { author: AUTHOR })} <a href={whatsapp(t)} target="_blank" rel="noreferrer">{t("Vreau și eu așa ceva")}</a></p>
     </footer>
   );
 }
