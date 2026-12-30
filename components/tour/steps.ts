@@ -10,6 +10,7 @@ const all = async (h: Hands) => { const b = await h.find(".top .pick"); if (b?.g
 
 export const PLAN: Plan = {
   id: "meridian26",
+  oneColumn: 900,
   hello: {
     title: { en: "Welcome to Meridian 26", ro: "Bine ai venit la Meridian 26" },
     text: { en: "This is a concept for a financial advisory firm: the public site and the account where its clients see their numbers. Shall I show you how it works? It takes about two minutes.", ro: "E un concept pentru o firmă de consultanță financiară: site-ul public și contul în care clienții își văd cifrele. Îți arăt cum funcționează? Durează cam două minute." },
