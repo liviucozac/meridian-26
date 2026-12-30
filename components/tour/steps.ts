@@ -5,6 +5,9 @@ import type { Hands, Plan } from "./types";
 
 const page = (n: number) => `.side nav a:nth-child(${n})`;
 const en = () => document.documentElement.lang === "en";
+const LEVER = ".lever-plate[data-open]";
+/** On a phone the lever is behind a button: open it, so its handle can be seen moving. */
+const openLever = async (h: Hands) => { if (h.phone() && !document.querySelector(LEVER)) await h.press(".lever-open", 1500); };
 /** Everyone's companies back on, so each step starts from the whole group. */
 const all = async (h: Hands) => { const b = await h.find(".top .pick"); if (b?.getAttribute("aria-pressed") === "false") await h.press(".top .pick"); };
 
@@ -62,10 +65,10 @@ export const PLAN: Plan = {
       play: async (h) => { await h.press(".player .btn"); },
     },
     {
-      at: "/cont", short: true, via: page(1), show: [".lever-in", ".overview"], corner: "tr",
+      at: "/cont", short: true, via: page(1), show: [LEVER, ".lever-in", ".overview"], corner: "tr",
       title: { en: "And a lever for the light", ro: "Și o manetă pentru lumină" },
       text: { en: "Pull it from day to night, or stop anywhere in between. The charts change with it and stay easy to read.", ro: "O tragi de la zi la noapte sau o oprești oriunde între ele. Graficele se schimbă odată cu ea și rămân ușor de citit." },
-      play: async (h) => { await h.light(0, 2400); await h.wait(1300); await h.light(1, 1700); },
+      play: async (h) => { await openLever(h); await h.light(0, 2400); await h.wait(1300); await h.light(1, 1700); },
     },
   ],
 };
